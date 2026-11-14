@@ -1,0 +1,26 @@
+\usepackage{amsthm}  % for theorem environements
+\usepackage{amssymb}  % for \mathbb
+\usepackage{amsmath,amssymb}  % amsmath for align*
+\usepackage{bm} % for bold math
+\usepackage{graphicx}  % for including images (\includegraphics)
+\usepackage{hyperref}  % for \cite, \ref
+\usepackage{cleveref}
+\usepackage[backend=biber,style=alphabetic]{biblatex}
+
+\addbibresource{refs.bib}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}{Example}[chapter]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[chapter]
+
+% Custom macros
+\newcommand{\E}{\mathbb{E}}
+% \newcommand{\Rx}{R_X}

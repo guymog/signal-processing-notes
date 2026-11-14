@@ -1,0 +1,138 @@
+\chapter{Strict-Sense and Wide-Sense Stationary Processes}
+\label{ch:sss_wss}
+
+\section{Strict-Sense Stationary Process}
+
+A process is SSS if its entire finite-dimensional distribution is shift-invariant.
+
+\begin{definition}[Strict-Sense Stationarity]
+    Process $x(t)$ is SSS if:
+    $$f_X(x_1,x_2,\ldots,x_k;t_1+\Delta,t_2+\Delta,\ldots,t_k+\Delta)=f_X(x_1,x_2,\ldots,x_k;t_1,t_2,\ldots,t_k)$$
+    For any $k, \Delta, \{t_i\}$.
+\end{definition}
+
+\begin{remark}
+    If $x(t)$ is SSS, the distribution of any sample $x(t)$ is the same for any $t$ (i.e, does not depend on $t$),
+    and the distribution of any pair of samples $x(t_1),x(t_2)$ depends only on the time difference $t_1-t_2$:
+    $$f_X(x;t)=f_X(x;0)$$
+    $$f_X(x_1,x_2;t_1;t_2)=f_X(x_1,x_2;t_1-t_2,0)$$
+\end{remark}
+
+\begin{remark}
+    \label{rem:mean}
+    If $x(t)$ is SSS, its mean is fixed in time:
+    $$\eta_X(t)=\E[x(t)]=\eta_X(0)\equiv\eta_X$$
+\end{remark}:
+
+\begin{remark}
+    \label{rem:autocorrelation}
+    If $x(t)$ is SSS, its autocorrelation $R_X(t,t+\tau)$ depends only on the time difference $\tau$:
+    $$R_X(t,t+\tau)=\E[X(t),x(t+\tau)]=R_X(0,\tau)\equiv R_X(\tau)$$
+\end{remark}
+
+\begin{example}[Random phase sinusoid]
+    \label{exm:sin}
+    Let $x(t)=A\cdot\cos(\omega_0\cdot t+\phi)$ where $A$ and $\omega_0$ are deterministic and $\phi\sim U[0,2\pi)$. Then $x(t)$ is SSS.
+    To see this, define: 
+    $$(x(t_1),\ldots,x(t_k))\triangleq\bm{g}(\phi)$$
+    Then:
+    $$(x(t_1+\tau),\ldots,x(t_k+\tau))=\bm{g}((\phi+\omega_0\tau)\bmod{2\pi})=\bm{g}(\theta)$$
+    $$\theta\triangleq(\phi+\omega_0\tau)\bmod{2\pi}$$
+    It holds that $\theta\sim U[0,2\pi)$. To show this, define $c\triangleq(\omega_0\tau)\bmod{2\pi}$,
+    and recall the modulo of sum property: $(a+b)\bmod{n}=(a\bmod{n}+b\bmod{n})\bmod{n}$. Thus: 
+    $$\theta=(\phi+c)\bmod{2\pi}$$
+    We wish to find the CDF of $\theta$, $F_\theta(y)$, for $y\in[0,2\pi)$:
+    $$F_\theta(y)=P(\theta<y)=P((\phi+c)\bmod{2\pi}<y)$$
+    Examine the two possible cases (recall that $c\in[0,2\pi)$):
+    \begin{itemize}
+    \item If $0\leq y<c$, then $F_\theta(y)=P(2\pi\leq\phi+c<2\pi+y)=\frac{y}{2\pi}$.
+    \item If $c\leq y<2\pi$, then $F_\theta(y)=P(\phi+c<y)+P(2\pi\leq\phi+c\leq 2\pi+c)=\frac{y-c}{2\pi}+\frac{c}{2\pi}=\frac{y}{2\pi}$.
+    \end{itemize}
+    In every case, $F_\theta(y)=\frac{y}{2\pi}$ for $y\in[0,2\pi)$. Thus, $\theta\sim U[0,2\pi)$, 
+    meaning both $\bm{g}(\phi)$ and $\bm{g}(\theta)$ have the same distribution, proving $x(t)$ is SSS.
+    
+    The mean and autocorrelation of $x(t)$ are:
+    $$\eta_X=\frac{A}{2\pi}\int_{\phi=0}^{2\pi}  \cos(\omega_0 t+\phi)d\phi=0$$
+    $$R_X(\tau)=E[x(t)x(t+\tau)]=\frac{A^2}{2}E[\cos(\omega_0\tau)+\cos(\omega_0(2t+\tau)+2\phi)]=\frac{A^2}{2}\cos(\omega_0\tau)$$
+\end{example}
+
+\begin{example}[Pure random sinusoid]
+    Assume that $A$ and $\omega$ in \Cref{exm:sin} are random variables (which may be dependent), both independent of $\phi$.
+    Then $x(t)$ is still SSS:
+    $$f_X(\bm{x};\bm{t})=\int_{a,\omega} f_{A,\omega}(a,\omega_0)f_{X|A,\omega}(\bm{x};\bm{t}|a,w_0)da d\omega_0$$
+    The parameter PDF $f_{A,\omega}(a,\omega_0)$ does not depend on the sample times $\bm{t}$, and it was shown in \Cref{exm:sin} that the conditional PDF $f_{X|A,\omega}(\bm{x};\bm{t}|a,w_0)$
+    is time-shift invariant. Therefore, $f_X(\bm{x};\bm{t})$ is still time-shift invariant.
+\end{example}
+
+\section{Wide-Sense Stationary Process}
+
+\begin{definition}[Wide-Sense Stationarity]
+A random process $x(t)$ is WSS if it has finite second moments, a constant mean (\Cref{rem:mean}) and its autocorrelation function depends only on the time difference $\tau = t_2 - t_1$ (\Cref{rem:autocorrelation}).
+\end{definition}
+
+\begin{remark}
+    As shown in (\Cref{rem:mean}) and (\Cref{rem:autocorrelation}), if a process is SSS and has finite second moments, then it is WSS.
+    However, a WSS process is not necessarily SSS.
+\end{remark}
+
+\begin{example}[WSS but not SSS]
+     The samples of $x[n]$ are independent, all with mean $\mu$ and variance $\sigma^2$, but with different distributions at different times.
+     Then $x[n]$ is WSS with fixed mean $\mu$ and autocorrelation:
+     $R_X[m]=\mu^2$ for $m\neq 0$ and $R_X[0]=\mu^2+\sigma^2$. But it is not SSS.
+\end{example}
+
+\begin{example}[Auto-Regressive (AR) Process]
+    Let $x[n]=\alpha\cdot x[n-1]+w[n]$ where $|\alpha|<1$ (condition for stability) and $w[n]$ is white with mean $\mu$ and variance $\sigma^2$.
+    The process begins at timestep $n_0$, i.e., $x[n<n_0]=0$.
+    The process can be rewritten as:
+    $$x[n] = \sum\limits_{k=n_0}^n\alpha^{(n-k)}w[k] = \alpha^n\sum\limits_{k=n_0}^n\alpha^{-k}w[k]$$
+    Examining the mean of $x[n]$, where $\E[w[n]]=\mu$:
+    \begin{align*}
+        \E[x[n]] &= \alpha^n\sum\limits_{k=n_0}^n\alpha^{-k}\E[w[k]]
+        = \mu\alpha^n\sum\limits_{k=n_0}^n\alpha^{-k}
+        = \mu\alpha^n\alpha^{-n_0}\frac{1-\alpha^{-(n-n_0+1)}}{1-\alpha^{-1}} \\
+        &= \mu\cdot\frac{\alpha^{n-n_0}-\alpha^{-1}}{1-\alpha^{-1}} = \mu\cdot\frac{1-\alpha^{n-n_0+1}}{1-\alpha}
+    \end{align*}
+    Examining the autocorrelation of $x[n]$, where $R_W[n,m]=\sigma^2\delta[n-m]+\mu^2$
+    (without loss of generality, assume $n \geq m$):
+    \begin{align*}
+        R_X[n,m] &= \E[x[n]\cdot x[m]] = \alpha^{n+m}\cdot\E\left[\sum\limits_{k=n_0}^n\alpha^{-k}w[k]\cdot\sum\limits_{l=n_0}^m\alpha^{-l}w[l]\right] \\
+        &= \alpha^{n+m}\sum\limits_{k=n_0}^n\sum\limits_{l=n_0}^m\alpha^{-(k+l)}\E[w[k]w[l]] \\
+        &= \alpha^{n+m}\sum\limits_{k=n_0}^n\sum\limits_{l=n_0}^m\alpha^{-(k+l)}(\sigma^2\delta[k-l]+\mu^2) \\
+        &= \alpha^{n+m}\sigma^2\sum\limits_{k=n_0}^m\alpha^{-2k} + \E[x[n]]\cdot\E[x[m]] \\
+    \end{align*}
+    \begin{align*}
+        C_X[n,m] &= R_X[n,m] - \E[x[n]]\cdot\E[x[m]] = \alpha^{n+m}\sigma^2\sum\limits_{k=n_0}^m\alpha^{-2k} \\
+        &= \alpha^{n+m}\sigma^2\alpha^{-2n_0}\cdot\frac{1-\alpha^{-2(m-n_0+1)}}{1-\alpha^{-2}} \\
+        &= \sigma^2\cdot\frac{\alpha^{n+m-2n_0}-\alpha^{n-m-2}}{1-\alpha^{-2}}
+        = \sigma^2\cdot\frac{\alpha^{n-m}-\alpha^{n+m-2n_0+2}}{1-\alpha^2}
+    \end{align*}
+    The shifted autocovariance of $x[n]$ for $n+k\geq n_0$ is given by:
+    $$C_X[n+k,n]=\sigma^2\cdot\frac{\alpha^{|k|}-\alpha^{2(n-n_0+1)+k}}{1-\alpha^2},\quad n+k\geq n_0$$
+    And the time-varying variance of $x[n]$ (for $k=0$) is given by:
+    $$C_X[n,n]=\sigma^2\cdot\frac{1-\alpha^{2(n-n_0+1)}}{1-\alpha^2}$$
+    \begin{itemize}
+        \item \textbf{Double-sided AR}: $\text{As } n_0 \to -\infty,\quad\alpha^{n - n_0 + 1} \to 0 \quad (\text{since } |\alpha| < 1)$.
+        In this case, $x[n]$ is WSS with mean and autocorrelation:
+        $$\mu_X = \frac{\mu}{1-\alpha}$$
+        $$R_X[k]=\sigma^2\cdot\frac{\alpha^{|k|}}{1-\alpha^2}+\mu_X^2$$
+        \item \textbf{Single-sided AR}: If $n_0$ is finite, the process is asymptotically WSS (as $n-n_0\gg 1$), but is not WSS in the classic sense.
+        The $\alpha^{2(n-n_0+1)}$ term represents the transient memory of the zero initial condition $x[n<n_0]=0$.
+        Because $|\alpha|<1$, this memory decays exponentially at rate $\alpha^2$, eventually leaving behind only the shift-invariant correlation $R_X[k]$.
+        \item \textbf{Stationary initialization}: If instead of $x[n<n_0]=0$, the process is initialized at $n_0-1$ with a random initial state
+        $x[n_0-1]\sim\mathcal{D}\left(\frac{\mu}{1-\alpha},\frac{\sigma^2}{1-\alpha^2}\right)$ (independent of $w[n]$ for $n \ge n_0$),
+        then $x[n]$ becomes WSS \textbf{immediately} for all $n \ge n_0$, without any transient period. To see this, $x[n]$ can be rewritten as:
+        $$x[n]=\alpha^{n-(n_0-1)}\cdot x[n_0-1]+\sum\limits_{k=n_0}^n \alpha^{n-k} w[k]=\alpha^{n-n_0+1}\cdot x[n_0-1]+\tilde{x}[n]$$
+        where $\tilde{x}[n\geq n_0]=x[n]$ and $\tilde{x}[n<n_0]=0$. For $n\geq n_0$:
+        \begin{align*}
+            \E[x[n]] & =\alpha^{n-(n_0-1)}\cdot\E[x[n_0-1]]+\eta_{\tilde{X}}[n] \\
+            &= \alpha^{n-(n_0-1)}\cdot\frac{\mu}{1-\alpha}+\mu\cdot\frac{1-\alpha^{n-n_0+1}}{1-\alpha}=\frac{\mu}{1-\alpha}
+        \end{align*}
+        For $n\geq m\geq n_0$:
+        \begin{align*}
+            C_X[n,m] &=\alpha^{n-(n_0-1)}\cdot \alpha^{m-(n_0-1)}\cdot\E[x^2[n_0-1]]+R_{\tilde{X}}[n,m]-\mu_X^2
+        \end{align*}
+    \end{itemize}
+\end{example}
+
+
