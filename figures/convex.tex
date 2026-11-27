@@ -1,0 +1,36 @@
+% Convex function with a chord, used in \Cref{def:convex} (chapters/00_preliminaries.tex)
+\begin{tikzpicture}[scale=1.1,
+        declare function={phi(\t)=0.9+0.2*(\t-4.2)^2;},
+        dot/.style={circle,fill,inner sep=1.3pt}]
+    % u = 0.9, v = 6.8, theta = 0.6, so theta*u+(1-theta)*v = 3.26
+    \pgfmathsetmacro{\pu}{phi(0.9)}
+    \pgfmathsetmacro{\pv}{phi(6.8)}
+    \pgfmathsetmacro{\pw}{phi(3.26)}
+    \pgfmathsetmacro{\cw}{0.6*\pu+0.4*\pv}
+    % axes
+    \draw[->] (0,0) -- (8,0) node[below] {$t$};
+    \draw[->] (0,0) -- (0,4.5);
+    % the convex function
+    \draw[thick,domain=0.5:7.6,smooth,samples=80] plot (\x,{phi(\x)}) node[right] {$\varphi(t)$};
+    % u and v with their function values
+    \draw[dashed,gray] (0.9,0) -- (0.9,\pu) -- (0,\pu);
+    \draw[dashed,gray] (6.8,0) -- (6.8,\pv) -- (0,\pv);
+    \node[below] at (0.9,0) {$u$};
+    \node[below] at (6.8,0) {$v$};
+    \node[left] at (0,\pu) {$\varphi(u)$};
+    \node[left] at (0,\pv) {$\varphi(v)$};
+    % the chord
+    \draw[thick,blue] (0.9,\pu) -- (6.8,\pv);
+    \node[blue,above] at (2.0,{\pu+(2.0-0.9)/5.9*(\pv-\pu)}) {chord};
+    % an intermediate point
+    \draw[dotted] (3.26,0) -- (3.26,\pw);
+    \node[below] at (3.26,0) {$\theta u+(1-\theta)v$};
+    \node[dot] at (3.26,\pw) {};
+    \node (pwlabel) at (5.3,0.42) {$\varphi\big(\theta u+(1-\theta)v\big)$};
+    \draw[gray,thin] (3.26,\pw) -- (pwlabel.north west);
+    \node[dot,blue] at (3.26,\cw) {};
+    \node[blue,above right] at (3.26,\cw) {$\theta\varphi(u)+(1-\theta)\varphi(v)$};
+    % endpoints
+    \node[dot] at (0.9,\pu) {};
+    \node[dot] at (6.8,\pv) {};
+\end{tikzpicture}%

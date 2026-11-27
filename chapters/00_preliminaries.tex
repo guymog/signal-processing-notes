@@ -1,0 +1,318 @@
+\chapter{Preliminaries}
+\label{ch:preliminaries}
+
+\section{Basic Definitions}
+
+\begin{definition}[Probability Space]
+    \label{def:probability-space}
+    A \emph{probability space} is a triple $(\Omega,\mathcal{F},P)$, where:
+    \begin{itemize}
+        \item $\Omega$ is the \emph{sample space}, the set of all possible outcomes $\omega$ of the random experiment.
+        \item $\mathcal{F}$ is a collection of subsets of $\Omega$, called \emph{events},
+        that contains $\Omega$ and is closed under complements and countable unions.
+        \item $P:\mathcal{F}\to[0,1]$ is a \emph{probability measure}, i.e., $P(\Omega)=1$, and for any sequence of pairwise disjoint events $A_1,A_2,\ldots\in\mathcal{F}$:
+        \[
+            P\bigg(\bigcup_{i=1}^{\infty}A_i\bigg)=\sum_{i=1}^{\infty}P(A_i)
+        \]
+    \end{itemize}
+\end{definition}
+
+\begin{definition}[Random Variable]
+    \label{def:random-variable}
+    A \emph{random variable} on $(\Omega,\mathcal{F},P)$ is a function $x:\Omega\to\mathbb{R}$ such that for every $a\in\mathbb{R}$, $\{x\leq a\}$ is an event, i.e.,
+    \[
+        \{\omega\in\Omega:x(\omega)\leq a\}\in\mathcal{F}\quad\text{for all }a\in\mathbb{R}
+    \]
+    This condition ensures that probabilities such as $P(x\leq a)$ are defined.
+    The value $x(\omega)$ is the number that the random variable takes when the outcome of the experiment is $\omega$:
+    the randomness lies entirely in which $\omega$ occurs, while $x$ itself is a fixed, \textbf{deterministic function}.
+\end{definition}
+
+\begin{remark}
+    \label{rem:omega-notation}
+    The argument $\omega$ is usually suppressed. For a set $B\subseteq\mathbb{R}$, the expression $P(x\in B)$ is shorthand for:
+    \[
+        P(x\in B)\triangleq P\big(\{\omega\in\Omega:x(\omega)\in B\}\big)
+    \]
+    and the CDF is $F_X(a)=P(x\leq a)$. Similarly, a random process $x(t)$ is a collection of random variables indexed by time,
+    and its full notation is $x(t,\omega)$:
+    \begin{itemize}
+        \item For a fixed $t$, $\omega\mapsto x(t,\omega)$ is a random variable.
+        \item For a fixed outcome $\omega$, $t\mapsto x(t,\omega)$ is a deterministic function of time, called a \emph{sample path} or \emph{realization}.
+    \end{itemize}
+    For example, in the random phase sinusoid $x(t)=A\cos(\omega_0t+\phi)$ one may take $\Omega=[0,2\pi)$ with the uniform probability and $\phi(\omega)=\omega$;
+    each outcome $\omega$ then selects a single, fully deterministic sinusoid $A\cos(\omega_0t+\omega)$.
+\end{remark}
+
+\begin{definition}[Expectation]
+    \label{def:expectation}
+    For a nonnegative random variable $u\geq0$, the expectation $\E[u]\in[0,\infty]$ is always defined, as the integral of $u$ with respect to $P$
+    (for a discrete $u$ it is $\sum_k u_k\,P(u=u_k)$, and when $u$ has a PDF $f_U$ it is $\int_0^\infty t\,f_U(t)\,dt$); it may equal $+\infty$.
+    For a general random variable $x$, let
+    \[
+        x^+\triangleq\max(x,0) \qquad x^-\triangleq\max(-x,0)
+    \]
+    be its \emph{positive and negative parts}, so that $x^\pm\geq0$, $x=x^+-x^-$ and $|x|=x^++x^-$.
+    In particular, $\E[x^\pm]\in[0,\infty]$ and $\E|x|=\E[x^+]+\E[x^-]\in[0,\infty]$ are always defined.
+    The \emph{expectation} (or \emph{mean}) of $x$ is
+    \[
+        \E[x]\triangleq\E[x^+]-\E[x^-]
+    \]
+    which is said to \emph{exist} whenever at least one of $\E[x^+],\E[x^-]$ is finite (so that the difference is not $\infty-\infty$),
+    and may then take values in $[-\infty,\infty]$. If both are infinite, $\E[x]$ is undefined.
+\end{definition}
+
+\begin{definition}[Almost Surely]
+    \label{def:almost-surely}
+    Let $(\Omega,\mathcal{F},P)$ be a probability space. A property of the outcomes $\omega\in\Omega$ holds \emph{almost surely} (a.s.)
+    if the set of outcomes for which it holds is an event of probability one, i.e., it can fail only on a set of probability zero.
+    For example, for random variables $x,y$:
+    \[
+        x=y\ \text{a.s.} \iff P\big(\{\omega\in\Omega:x(\omega)=y(\omega)\}\big)=1
+    \]
+    and $x\in I$ a.s.\ means $P(x\in I)=1$.
+\end{definition}
+
+\begin{example}[Equality Almost Surely]
+    The following examples illustrate that two random variables can be equal almost surely without being equal for every outcome $\omega$.
+    \begin{itemize}
+        \item (\textbf{Change one outcome}) Let $\Omega=[0,1]$ with the uniform probability measure, and define $x(\omega)=\omega$ and $y(\omega)=\omega$ for $\omega\in[0,1)$ but $y(1)=0$. Then $x=y$ almost surely, but $x(1)\neq y(1)$.
+        \item (\textbf{Change countably many outcomes}) Let $\Omega=[0,1]$ with the uniform probability measure, and define $x(\omega)=\omega$ and $y(\omega)=\omega$ for $\omega\in[0,1]\setminus\mathbb{Q}$ but $y(\omega)=0$ for $\omega\in\mathbb{Q}$.
+        Then $x=y$ almost surely, but $x(\omega)\neq y(\omega)$ for every rational $\omega$ (the rationals are countable and so have probability zero).
+        \item (\textbf{Build $y$ from $x$}) Let $x\sim\mathcal{N}(0,1)$ and define $y=x$ when $x\neq 0$ and $y=1$ when $x=0$. Then $\{x\neq y\}=\{x=0\}$ has probability zero (because $x$ is continuous),
+        so $x=y$ almost surely, but $x\neq y$ for the single outcome $\omega$ that produces $x(\omega)=0$.
+        \item (\textbf{An outcome that can never happen}) A die whose sixth face is glued shut: 
+        Let $\Omega=\{1,2,3,4,5,6\}$ with the probability measure
+        \[
+            P(\{\omega\})=\begin{dcases}
+                \frac{1}{5} & \omega\in\{1,2,3,4,5\} \\
+                0           & \omega=6
+            \end{dcases}
+        \]
+        Let $x(\omega)=\omega$ and $y(\omega)=\omega$ for $\omega\in\{1,2,3,4,5\}$ but $y(6)=0$. Then $x=y$ almost surely, but $x(6)\neq y(6)$.
+        \item (\textbf{A random process version}) Let $\mathcal{U}\sim U[0,1]$, and define $x(t)\equiv 0$ and $y(t)=\mathbbm{1}{\{\mathcal{U}=t\}}$. For each fixed $t$, $P(x(t)\neq y(t))=P(\mathcal{U}=t)=0$, so $x(t)=y(t)$ almost surely for each $t$. 
+        Yet \emph{every} sample path of $y$ has a spike at $t=\mathcal{U}$, so the two processes are never equal as functions of time.
+    \end{itemize}
+\end{example}
+
+\begin{proposition}[Same Distribution]
+    \label{prop:same-distribution}
+    Two random variables that are equal almost surely have the same distribution.
+    Namely, if $x=y$ almost surely, then for any Borel set $B\subseteq\mathbb{R}$, $P(x\in B)=P(y\in B)$.
+\end{proposition}
+
+\begin{proof}
+    Let $N\triangleq\{\omega\in\Omega: x(\omega)\neq y(\omega)\}$. Since $x=y$ almost surely, $P(N)=0$.
+    Fix any Borel set $B\subseteq\mathbb{R}$. On the event $\{x=y\}$, $x\in B$ if and only if $y\in B$. 
+    Therefore:
+    \begin{align*}
+        \{x\in B\} &= (\{x\in B\}\cap N^c)\cup(\{x\in B\}\cap N) \\
+        &= (\{x\in B\}\cap \{x=y\})\cup(\{x\in B\}\cap N) \\
+        &= (\{y\in B\}\cap \{x=y\})\cup(\{x\in B\}\cap N) \\
+        &\subseteq \{y\in B\}\cup N
+    \end{align*}
+    By monotonicity and subadditivity of $P$:
+    \[
+        P(x\in B)\leq P(y\in B)+P(N)=P(y\in B)
+    \]
+    Swapping the roles of $x$ and $y$ gives $P(y\in B)\leq P(x\in B)$, so $P(x\in B)=P(y\in B)$, meaning $x$ and $y$ have the same distribution.
+    Taking $B=(-\infty,a]$ gives $F_X(a)=F_Y(a)$ for all $a\in\mathbb{R}$, so the CDFs are equal.
+\end{proof}
+
+\begin{remark}
+    Two random variables that are equal almost surely have the same distribution, and hence the \textbf{same moments}.
+\end{remark}
+
+\begin{remark}
+    \label{rem:zero-mean-nonneg}
+    If $y\geq0$ a.s.\ and $\E[y]=0$, then $y=0$ a.s. In particular, $\E[y^2]=0$ implies $y=0$ a.s.
+\end{remark}
+
+\begin{definition}[Convex and Concave Functions]
+    \label{def:convex}
+    Let $I\subseteq\mathbb{R}$ be an interval. A function $\varphi:I\to\mathbb{R}$ is \emph{convex} if for all $u,v\in I$ and all $\theta\in[0,1]$:
+    \[
+        \varphi\big(\theta u+(1-\theta)v\big)\leq\theta\,\varphi(u)+(1-\theta)\,\varphi(v)
+    \]
+    Geometrically, the chord between any two points of the graph lies on or above the graph (\Cref{fig:convex}).
+    It is \emph{strictly convex} if the inequality is strict whenever $u\neq v$ and $\theta\in(0,1)$.
+    The function $\varphi$ is \emph{concave} (respectively, \emph{strictly concave}) if $-\varphi$ is convex (respectively, strictly convex),
+    i.e., if the inequality above holds with $\geq$ in place of $\leq$.
+\end{definition}
+
+\begin{figure}[ht]
+    \centering
+    \input{figures/convex}
+    \caption{A convex function $\varphi$: the chord between $(u,\varphi(u))$ and $(v,\varphi(v))$ lies on or above the graph.
+    For a concave function the chord lies on or below the graph.}
+    \label{fig:convex}
+\end{figure}
+
+\begin{remark}
+    If $\varphi$ is twice differentiable on an open interval $I$, then $\varphi$ is convex if and only if $\varphi''\geq0$ on $I$,
+    and concave if and only if $\varphi''\leq0$ on $I$. For example, $u^2$, $e^u$ and $|u|$ are convex on $\mathbb{R}$,
+    $t^p$ is convex on $[0,\infty)$ for $p\geq1$, and $\ln t$ and $\sqrt{t}$ are concave on $(0,\infty)$.
+    An affine function $au+b$ is both convex and concave.
+\end{remark}
+
+\section{Inequalities}
+
+\begin{theorem}[Cauchy--Schwarz Inequality]
+    \label{thm:cauchy-schwarz}
+    Let $x,y$ be random variables with $\E[x^2]<\infty$ and $\E[y^2]<\infty$. Then $\E[xy]$ exists and is finite, and:
+    \[
+        \big(\E[xy]\big)^2\leq\E[x^2]\cdot\E[y^2]
+    \]
+    Equality holds if and only if $y=0$ almost surely (\Cref{def:almost-surely}) or $x=\lambda y$ almost surely for some constant $\lambda\in\mathbb{R}$.
+\end{theorem}
+
+\begin{proof}
+    Since $0\leq(|x|-|y|)^2$, we have $|xy|\leq\frac{1}{2}(x^2+y^2)$, so $\E|xy|\leq\frac{1}{2}(\E[x^2]+\E[y^2])<\infty$
+    and $\E[xy]$ exists and is finite by \Cref{prop:finite-mean}.
+
+    If $\E[y^2]=0$, then $y=0$ almost surely, so $\E[xy]=0$ and both sides vanish.
+    Otherwise $\E[y^2]>0$, and for every $\lambda\in\mathbb{R}$,
+    \[
+        0\leq\E\big[(x-\lambda y)^2\big]=\E[x^2]-2\lambda\,\E[xy]+\lambda^2\,\E[y^2]
+    \]
+    Choosing $\lambda=\E[xy]/\E[y^2]$ gives:
+    \[
+        0\leq\E[x^2]-\frac{\big(\E[xy]\big)^2}{\E[y^2]}
+    \]
+    which is the claimed inequality. Equality holds if and only if $\E[(x-\lambda y)^2]=0$ for this $\lambda$,
+    i.e., $x=\lambda y$ almost surely.
+\end{proof}
+
+\begin{theorem}[Jensen's Inequality]
+    \label{thm:jensen}
+    Let $\varphi:I\to\mathbb{R}$ be a convex function (\Cref{def:convex}) on an interval $I\subseteq\mathbb{R}$, and let $x$ be a random variable
+    with $x\in I$ almost surely and $\E|x|<\infty$. Then $\E[x]\in I$, $\E[\varphi(x)]$ exists in $(-\infty,\infty]$, and
+    \[
+        \varphi\big(\E[x]\big)\leq\E\big[\varphi(x)\big]
+    \]
+    If $\varphi$ is concave, the inequality is reversed (and $\E[\varphi(x)]$ exists in $[-\infty,\infty)$).
+\end{theorem}
+
+\begin{proof}
+    Let $m\triangleq\E[x]$, which is finite by \Cref{prop:finite-mean}. Since $x\in I$ almost surely, $\inf I\leq m\leq\sup I$.
+    If $m$ is an endpoint of $I$, say $m=\inf I$, then $x-m\geq0$ almost surely and $\E[x-m]=0$, so $x=m$ almost surely
+    (in particular $m\in I$), and the inequality holds with equality. The case $m=\sup I$ is identical.
+
+    Otherwise $m$ is an interior point of $I$. A convex function has finite one-sided derivatives at interior points,
+    and any $c$ between the left and right derivatives at $m$ defines a supporting line:
+    \[
+        \varphi(u)\geq\varphi(m)+c\,(u-m)\quad\text{for all }u\in I
+    \]
+    Substituting $u=x$, the random variable $\varphi(x)$ is bounded below by the integrable random variable $\varphi(m)+c\,(x-m)$.
+    Hence $\E[\varphi(x)^-]<\infty$, so $\E[\varphi(x)]$ exists in $(-\infty,\infty]$, and taking expectations (\Cref{prop:monotonicity}) gives
+    \[
+        \E[\varphi(x)]\geq\varphi(m)+c\,(\E[x]-m)=\varphi(m)
+    \]
+    The concave case follows by applying this to the convex function $-\varphi$.
+\end{proof}
+
+\begin{theorem}[Minkowski's Inequality]
+    \label{thm:minkowski}
+    Let $p\geq1$, and for a random variable $x$ write $\|x\|_p\triangleq\big(\E|x|^p\big)^{1/p}\in[0,\infty]$. Then for any random variables $x,y$,
+    \[
+        \|x+y\|_p\leq\|x\|_p+\|y\|_p
+    \]
+    By induction, $\big\|\sum_{j=1}^{N}x_j\big\|_p\leq\sum_{j=1}^{N}\|x_j\|_p$ for any finite collection $x_1,\ldots,x_N$.
+    The case $p=2$ reads $\sqrt{\E[(x+y)^2]}\leq\sqrt{\E[x^2]}+\sqrt{\E[y^2]}$.
+\end{theorem}
+
+\begin{proof}
+    Let $a\triangleq\|x\|_p$ and $b\triangleq\|y\|_p$. If $a=\infty$ or $b=\infty$, there is nothing to prove.
+    If $a=0$, then $x=0$ almost surely, so $\|x+y\|_p=b$ and the inequality holds with equality; likewise if $b=0$.
+
+    Assume $0<a,b<\infty$ and let $\theta\triangleq\frac{a}{a+b}\in(0,1)$. By the triangle inequality,
+    \[
+        \frac{|x+y|}{a+b}\leq\frac{|x|+|y|}{a+b}=\theta\cdot\frac{|x|}{a}+(1-\theta)\cdot\frac{|y|}{b}
+    \]
+    The function $t\mapsto t^p$ is nondecreasing and convex on $[0,\infty)$ for $p\geq1$. Therefore,
+    \[
+        \frac{|x+y|^p}{(a+b)^p} \leq \Big(\theta\cdot\frac{|x|}{a}+(1-\theta)\cdot\frac{|y|}{b}\Big)^p \leq \theta\cdot\frac{|x|^p}{a^p}+(1-\theta)\cdot\frac{|y|^p}{b^p}
+    \]
+    Where the second inequality is by the convexity of $t^p$ for points $\frac{|x|}{a},\frac{|y|}{b}\in[0,\infty)$.
+    Taking expectations (\Cref{prop:monotonicity}) and using $\E|x|^p=\|x\|_p^p=a^p$ and $\E|y|^p=\|y\|_p^p=b^p$,
+    \[
+        \frac{\E|x+y|^p}{(a+b)^p}\leq\theta+(1-\theta)=1
+    \]
+    i.e., $\|x+y\|_p\leq a+b$.
+\end{proof}
+
+\section{Existence of the Mean}
+
+\begin{proposition}
+    \label{prop:finite-mean}
+    For a random variable $x$, the mean $\E[x]$ (\Cref{def:expectation}) exists and is finite if and only if $\E|x|<\infty$.
+\end{proposition}
+
+\begin{proof}
+    ($\Leftarrow$) Since $x^\pm\leq|x|$, we have $\E[x^\pm]\leq\E|x|<\infty$. Both parts are finite, so their difference $\E[x]$ exists and is finite.
+
+    ($\Rightarrow$) If $\E[x^+]=\infty$ or $\E[x^-]=\infty$, then $\E[x]$ is either $\pm\infty$ (one part infinite)
+    or undefined (both parts infinite). Hence, if $\E[x]$ exists and is finite, both parts are finite, and so is their sum $\E|x|=\E[x^+]+\E[x^-]$.
+\end{proof}
+
+\begin{proposition}[Monotonicity of Expectation]
+    \label{prop:monotonicity}
+    Let $x,y$ be random variables with $x\leq y$ almost surely.
+    \begin{enumerate}
+        \item If $\E[x]$ and $\E[y]$ both exist (possibly infinite), then $\E[x]\leq\E[y]$.
+        In particular, if $0\leq x\leq y$ a.s., then $0\leq\E[x]\leq\E[y]\leq\infty$.
+        \item If $x<y$ almost surely and $\E[x],\E[y]$ are finite, then $\E[x]<\E[y]$.
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    We take as given the basic property of the expectation for nonnegative random variables:
+    if $0\leq u\leq v$ a.s., then $\E[u]\leq\E[v]$ in $[0,\infty]$. This follows directly from the definition of the expectation as an integral.
+
+    (1) Since $x\leq y$ a.s., the positive and negative parts satisfy $x^+\leq y^+$ and $y^-\leq x^-$ a.s.
+    All four are nonnegative, so by the basic property
+    \[
+        \E[x^+]\leq\E[y^+] \qquad \E[y^-]\leq\E[x^-]
+    \]
+    Increasing the first term of a difference and decreasing the second term can only increase the difference.
+    Since both differences are defined by assumption,
+    \[
+        \E[x]=\E[x^+]-\E[x^-]\leq\E[y^+]-\E[y^-]=\E[y]
+    \]
+
+    (2) Let $z\triangleq y-x$, so $z>0$ a.s. Since the means are finite, linearity gives $\E[z]=\E[y]-\E[x]$, and by part (1), $\E[z]\geq0$.
+    If $\E[z]=0$, then by \Cref{rem:zero-mean-nonneg}, $z=0$ a.s., which contradicts $z>0$ a.s.
+    Hence $\E[z]>0$, i.e., $\E[x]<\E[y]$.
+\end{proof}
+
+\begin{remark}
+    The converse is false: $\E[x]\leq\E[y]$ does not imply $x\leq y$. For example, if $x\sim\mathcal{N}(0,1)$ and $y\equiv1$,
+    then $\E[x]=0<1=\E[y]$, yet $P(x>y)>0$. Moreover, $x\leq y$ implies $\E[g(x)]\leq\E[g(y)]$ only for nondecreasing $g$:
+    for example, $-2\leq1$ but $(-2)^2>1^2$.
+\end{remark}
+
+\begin{proposition}
+    \label{prop:second-moment}
+    If $\E[x^2]<\infty$, then $\E|x|<\infty$, so that $\E[x]$ exists and is finite.
+\end{proposition}
+
+\begin{proof}[First proof (Cauchy--Schwarz)]
+    Since $|x|\geq0$, $\E|x|\in[0,\infty]$ is always defined.
+    By the Cauchy--Schwarz inequality (\Cref{thm:cauchy-schwarz}) applied to $|x|$ and the constant $1$:
+    \[
+        \big(\E|x|\big)^2=\big(\E[|x|\cdot1]\big)^2\leq\E[x^2]\cdot\E[1^2]=\E[x^2]<\infty
+    \]
+    Hence $\E|x|<\infty$, and by \Cref{prop:finite-mean}, $\E[x]$ exists and is finite.
+\end{proof}
+
+\begin{proof}[Second proof (Jensen)]
+    Let $z\triangleq x^2$. Then $z\geq0$, and $\E|z|=\E[x^2]<\infty$, so $z$ satisfies the assumptions of Jensen's inequality (\Cref{thm:jensen})
+    on the interval $I=[0,\infty)$. The function $\varphi(t)=\sqrt{t}$ is concave on $[0,\infty)$, so by the concave case of Jensen's inequality:
+    \[
+        \E|x|=\E\big[\sqrt{z}\big]\leq\sqrt{\E[z]}=\sqrt{\E[x^2]}<\infty
+    \]
+    Hence $\E|x|<\infty$, and by \Cref{prop:finite-mean}, $\E[x]$ exists and is finite.
+
+    Note that applying Jensen's inequality to $y\triangleq|x|$ with the convex function $t^2$, i.e., $(\E[y])^2\leq\E[y^2]$, would be circular here:
+    \Cref{thm:jensen} requires $\E|y|<\infty$, which is exactly $\E|x|<\infty$, the claim being proved.
+\end{proof}

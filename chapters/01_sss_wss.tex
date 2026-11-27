@@ -6,7 +6,7 @@
 A process is SSS if all of its finite-dimensional distributions are shift-invariant.
 
 \begin{definition}[Strict-Sense Stationarity]
-    A process $x(t)$ is SSS if
+    A process $x(t)$ is SSS if:
     \[
         F_X(x_1,x_2,\ldots,x_k;t_1+\Delta,t_2+\Delta,\ldots,t_k+\Delta)=F_X(x_1,x_2,\ldots,x_k;t_1,t_2,\ldots,t_k)
     \]
@@ -20,82 +20,51 @@ A process is SSS if all of its finite-dimensional distributions are shift-invari
     If $x(t)$ is SSS, the distribution of any sample $x(t)$ is the same for every $t$ (i.e., it does not depend on $t$),
     and the joint distribution of any pair of samples $x(t_1),x(t_2)$ depends only on the time difference $t_2-t_1$:
     \[
-        F_X(x;t)=F_X(x;0),
+        F_X(x;t)=F_X(x;0)
     \]
     \[
-        F_X(x_1,x_2;t_1,t_2)=F_X(x_1,x_2;0,t_2-t_1).
+        F_X(x_1,x_2;t_1,t_2)=F_X(x_1,x_2;0,t_2-t_1)
     \]
 \end{remark}
 
 \begin{remark}
     \label{rem:mean}
-    If $x(t)$ is SSS and $\E[x(t)]$ exists and is finite, its mean is fixed in time:
+    If $x(t)$ is SSS and $\E|x(t)|<\infty$ (see \Cref{prop:finite-mean}), its mean is fixed in time:
     \[
-        \eta_X(t)=\E[x(t)]=\eta_X(0)\equiv\eta_X.
+        \eta_X(t)=\E[x(t)]=\eta_X(0)\equiv\eta_X
     \]
 \end{remark}
-
-\begin{proposition}
-    \label{prop:finite-mean}
-    For a random variable $x$, let $x^+\triangleq\max(x,0)$ and $x^-\triangleq\max(-x,0)$ be its positive and negative parts,
-    so that $x=x^+-x^-$ and $|x|=x^++x^-$. Since $x^\pm\geq0$, the expectations $\E[x^\pm]\in[0,\infty]$ are always defined,
-    and the mean is defined as $\E[x]\triangleq\E[x^+]-\E[x^-]$ whenever at least one of them is finite.
-    The expectation $E[|x|]=E[x^+]+\E[x^-]\in[0,\infty]$ is always defined.
-    \textbf{Then $\E[x]$ exists and is finite if and only if $\E|x|<\infty$}.
-\end{proposition}
-
-\begin{proof}
-    ($\Leftarrow$) Since $x^\pm\leq|x|$, we have $\E[x^\pm]\leq\E|x|<\infty$. Both parts are finite, so their difference $\E[x]$ exists and is finite.
-
-    ($\Rightarrow$) If $\E[x^+]=\infty$ or $\E[x^-]=\infty$, then $\E[x]$ is either $\pm\infty$ (one part infinite)
-    or undefined (both parts infinite). Hence, if $\E[x]$ exists and is finite, both parts are finite, and so is their sum $\E|x|=\E[x^+]+\E[x^-]$.
-\end{proof}
 
 \begin{remark}
     \label{rem:autocorrelation}
     If $x(t)$ is SSS and $\E[x^2(t)]<\infty$, its autocorrelation $R_X(t,t+\tau)$ depends only on the time difference $\tau$:
     \[
-        R_X(t,t+\tau)=\E[x(t)\,x(t+\tau)]=R_X(0,\tau)\equiv R_X(\tau).
+        R_X(t,t+\tau)=\E[x(t)\,x(t+\tau)]=R_X(0,\tau)\equiv R_X(\tau)
     \]
 \end{remark}
-
-\begin{proposition}
-    \label{prop:second-moment}
-    If $\E[x^2]<\infty$, then $\E|x|<\infty$, so that $\E[x]$ exists and is finite.
-\end{proposition}
-
-\begin{proof}
-    Since $|x|\geq0$, $\E|x|\in[0,\infty]$ is always defined.
-    By the Cauchy--Schwarz inequality applied to $|x|$ and the constant $1$:
-    \[
-        \big(\E|x|\big)^2=\big(\E[|x|\cdot1]\big)^2\leq\E[x^2]\cdot\E[1^2]=\E[x^2]<\infty.
-    \]
-    Hence $\E|x|<\infty$, and by \Cref{prop:finite-mean}, $\E[x]$ exists and is finite.
-\end{proof}
-
 
 \begin{example}[Random phase sinusoid]
     \label{exm:sin}
     Let $x(t)=A\cdot\cos(\omega_0\cdot t+\phi)$, where $A$ and $\omega_0$ are deterministic and $\phi\sim U[0,2\pi)$. Then $x(t)$ is SSS.
     To see this, fix $t_1,\ldots,t_k$ and define
     \[
-        (x(t_1),\ldots,x(t_k))\triangleq\bm{g}(\phi).
+        (x(t_1),\ldots,x(t_k))\triangleq\bm{g}(\phi)
     \]
     Since $\cos$ is $2\pi$-periodic, $\bm{g}$ depends on its argument only modulo $2\pi$. Therefore,
     \[
-        (x(t_1+\tau),\ldots,x(t_k+\tau))=\bm{g}(\phi+\omega_0\tau)=\bm{g}((\phi+\omega_0\tau)\bmod{2\pi})=\bm{g}(\theta),
+        (x(t_1+\tau),\ldots,x(t_k+\tau))=\bm{g}(\phi+\omega_0\tau)=\bm{g}((\phi+\omega_0\tau)\bmod{2\pi})=\bm{g}(\theta)
     \]
     \[
-        \theta\triangleq(\phi+\omega_0\tau)\bmod{2\pi}.
+        \theta\triangleq(\phi+\omega_0\tau)\bmod{2\pi}
     \]
     It holds that $\theta\sim U[0,2\pi)$. To show this, define $c\triangleq(\omega_0\tau)\bmod{2\pi}$
     and recall the modulo-of-sum property $(a+b)\bmod{n}=(a\bmod{n}+b\bmod{n})\bmod{n}$. Thus,
     \[
-        \theta=(\phi+c)\bmod{2\pi}.
+        \theta=(\phi+c)\bmod{2\pi}
     \]
     We wish to find the CDF of $\theta$, $F_\theta(y)$, for $y\in[0,2\pi)$:
     \[
-        F_\theta(y)=P(\theta<y)=P((\phi+c)\bmod{2\pi}<y).
+        F_\theta(y)=P(\theta<y)=P((\phi+c)\bmod{2\pi}<y)
     \]
     Examine the two possible cases (recall that $c\in[0,2\pi)$):
     \begin{itemize}
@@ -107,12 +76,26 @@ A process is SSS if all of its finite-dimensional distributions are shift-invari
 
     The mean and autocorrelation of $x(t)$ are
     \[
-        \eta_X=\frac{A}{2\pi}\int_{0}^{2\pi}\cos(\omega_0 t+\phi)\,d\phi=0,
+        \eta_X=\frac{A}{2\pi}\int_{0}^{2\pi}\cos(\omega_0 t+\phi)\,d\phi=0
     \]
     \[
-        R_X(\tau)=\E[x(t)\,x(t+\tau)]=\frac{A^2}{2}\E[\cos(\omega_0\tau)+\cos(\omega_0(2t+\tau)+2\phi)]=\frac{A^2}{2}\cos(\omega_0\tau).
+        R_X(\tau)=\E[x(t)\,x(t+\tau)]=\frac{A^2}{2}\E[\cos(\omega_0\tau)+\cos(\omega_0(2t+\tau)+2\phi)]=\frac{A^2}{2}\cos(\omega_0\tau)
     \]
 \end{example}
+
+\begin{remark}
+    \label{rem:full-period}
+    The proof of \Cref{exm:sin} used only the fact that $\phi\bmod{2\pi}$ is uniform over a full period $[0,2\pi)$.
+    Intuitively, a phase that is uniform over a full period has no preferred starting point on the cycle, so a time shift,
+    which merely rotates the phase by $\omega_0\tau$, leaves the distribution unchanged.
+
+    If $\phi\bmod{2\pi}$ is not uniform, the process is generally not SSS. For example, if $\phi\sim U[0,\pi)$, the sinusoid
+    favors the first half of its cycle, and its mean depends on $t$:
+    \[
+        \eta_X(t)=\frac{A}{\pi}\int_{0}^{\pi}\cos(\omega_0 t+\phi)\,d\phi=\frac{A}{\pi}\big[\sin(\omega_0 t+\pi)-\sin(\omega_0 t)\big]=-\frac{2A}{\pi}\sin(\omega_0 t)
+    \]
+    A time-varying mean means the first-order distribution varies with $t$, and the process is not SSS.
+\end{remark}
 
 \begin{example}[Pure random sinusoid]
     Let $x(t)=A\cdot\cos(\Omega\cdot t+\phi)$, where the amplitude $A$ and the frequency $\Omega$ are random variables
@@ -127,7 +110,7 @@ A process is SSS if all of its finite-dimensional distributions are shift-invari
         P\big(\bm{x}(\bm{t}+\Delta)\in B\big)
         &=\E\Big[P\big(\bm{x}(\bm{t}+\Delta)\in B\,\big|\,A,\Omega\big)\Big] \\
         &=\E\Big[P\big(\bm{x}(\bm{t})\in B\,\big|\,A,\Omega\big)\Big]
-        =P\big(\bm{x}(\bm{t})\in B\big).
+        =P\big(\bm{x}(\bm{t})\in B\big)
     \end{align*}
     The distribution of $(A,\Omega)$ does not depend on the sample times, and the conditional distribution is shift-invariant;
     therefore the unconditional distribution is shift-invariant as well.
@@ -156,16 +139,16 @@ A process is SSS if all of its finite-dimensional distributions are shift-invari
 \begin{example}[SSS but not WSS]
     Let $x(t)$ be a sequence of i.i.d.\ standard Cauchy random variables, i.e., for every $t$,
     \[
-        f_X(x;t)=\frac{1}{\pi}\cdot\frac{1}{1+x^2}, \quad x\in\mathbb{R}.
+        f_X(x;t)=\frac{1}{\pi}\cdot\frac{1}{1+x^2}, \quad x\in\mathbb{R}
     \]
     The process is i.i.d.\ and therefore SSS.
     However, its mean is undefined, since $E|x|$ is infinite:
     \[
-        \E[|x|]=\frac{2}{\pi}\int_{0}^{\infty}\frac{x}{1+x^2}\,dx=\frac{1}{\pi}\ln(1+x^2)\Big|_0^\infty=\infty,
+        \E[|x|]=\frac{2}{\pi}\int_{0}^{\infty}\frac{x}{1+x^2}\,dx=\frac{1}{\pi}\ln(1+x^2)\Big|_0^\infty=\infty
     \]
     In particular, $\E[x^2]=\infty$ (finite second moments would imply $\E[|x|]<\infty$):
      \[
-        \E[x^2]=\frac{1}{\pi}\int_{-\infty}^{\infty}\frac{x^2}{1+x^2}\,dx= \frac{1}{\pi}\int_{\infty}^{\infty}(1-\frac{1}{1+x^2})dx=\frac{1}{\pi}[x-\arctan(x)]\Big|_{\infty}^{\infty}=\infty,
+        \E[x^2]=\frac{1}{\pi}\int_{-\infty}^{\infty}\frac{x^2}{1+x^2}\,dx= \frac{1}{\pi}\int_{\infty}^{\infty}(1-\frac{1}{1+x^2})dx=\frac{1}{\pi}[x-\arctan(x)]\Big|_{\infty}^{\infty}=\infty
     \]
     so $x(t)$ is not WSS.
 \end{example}
@@ -176,56 +159,56 @@ A process is SSS if all of its finite-dimensional distributions are shift-invari
     The process begins at time step $n_0$, i.e., $x[n]=0$ for $n<n_0$.
     For $n\geq n_0$, the process can be rewritten as ($j=n-k$)
     \[
-        x[n] = \sum_{k=n_0}^n\alpha^{n-k}w[k] = \sum_{j=0}^{n-n_0}\alpha^{j}w[n-j].
+        x[n] = \sum_{k=n_0}^n\alpha^{n-k}w[k] = \sum_{j=0}^{n-n_0}\alpha^{j}w[n-j]
     \]
     The mean of $x[n]$ for $n\geq n_0$ is
     \[
         \E[x[n]] = \sum_{j=0}^{n-n_0}\alpha^{j}\E[w[n-j]]
         = \mu\sum_{j=0}^{n-n_0}\alpha^{j}
-        = \mu\cdot\frac{1-\alpha^{n-n_0+1}}{1-\alpha}.
+        = \mu\cdot\frac{1-\alpha^{n-n_0+1}}{1-\alpha}
     \]
     For the autocorrelation, assume without loss of generality that $n\geq m\geq n_0$:
     \begin{align*}
         R_X[n,m] &= \E[x[n]\cdot x[m]] = \sum_{k=n_0}^n\sum_{l=n_0}^m\alpha^{n-k}\alpha^{m-l}\,\E[w[k]w[l]] \\
         &= \sum_{k=n_0}^n\sum_{l=n_0}^m\alpha^{n-k}\alpha^{m-l}\left(\sigma^2\delta[k-l]+\mu^2\right) \\
-        &= \sigma^2\sum_{k=n_0}^m\alpha^{n+m-2k} + \E[x[n]]\cdot\E[x[m]],
+        &= \sigma^2\sum_{k=n_0}^m\alpha^{n+m-2k} + \E[x[n]]\cdot\E[x[m]]
     \end{align*}
     where the $\delta$ term restricts the double sum to $k=l\leq m$. Hence, the autocovariance is ($j=m-k\rightarrow n+m-2k=n+m-2(m-j)=n-m+2j$)
     \begin{align*}
         C_X[n,m] &= R_X[n,m] - \E[x[n]]\cdot\E[x[m]] = \sigma^2\alpha^{n-m}\sum_{j=0}^{m-n_0}\alpha^{2j} \\
         &= \sigma^2\alpha^{n-m}\cdot\frac{1-\alpha^{2(m-n_0+1)}}{1-\alpha^2}
-        = \sigma^2\cdot\frac{\alpha^{n-m}-\alpha^{n+m-2n_0+2}}{1-\alpha^2}.
+        = \sigma^2\cdot\frac{\alpha^{n-m}-\alpha^{n+m-2n_0+2}}{1-\alpha^2}
     \end{align*}
     Since $C_X[n,m]=C_X[m,n]$, this can be written for all $n,m\geq n_0$ in the symmetric form
     \[
-        C_X[n,m]=\sigma^2\cdot\frac{\alpha^{|n-m|}-\alpha^{(n-n_0+1)+(m-n_0+1)}}{1-\alpha^2},\quad n,m\geq n_0,
+        C_X[n,m]=\sigma^2\cdot\frac{\alpha^{|n-m|}-\alpha^{(n-n_0+1)+(m-n_0+1)}}{1-\alpha^2},\quad n,m\geq n_0
     \]
     and $C_X[n,m]=0$ if $n<n_0$ or $m<n_0$.
     In particular, the shifted autocovariance, valid for both positive and negative $k$, is
     \[
-        C_X[n+k,n]=\sigma^2\cdot\frac{\alpha^{|k|}-\alpha^{2(n-n_0+1)+k}}{1-\alpha^2},\quad n\geq n_0,\ n+k\geq n_0,
+        C_X[n+k,n]=\sigma^2\cdot\frac{\alpha^{|k|}-\alpha^{2(n-n_0+1)+k}}{1-\alpha^2},\quad n\geq n_0,\ n+k\geq n_0
     \]
     and the time-varying variance of $x[n]$ (for $k=0$) is
     \[
-        C_X[n,n]=\sigma^2\cdot\frac{1-\alpha^{2(n-n_0+1)}}{1-\alpha^2}.
+        C_X[n,n]=\sigma^2\cdot\frac{1-\alpha^{2(n-n_0+1)}}{1-\alpha^2}
     \]
     \begin{itemize}
         \item \textbf{Double-sided AR}: Let $n_0 \to -\infty$, i.e., define
         \[
-            x[n]=\sum_{j=0}^{\infty}\alpha^{j}w[n-j].
+            x[n]=\sum_{j=0}^{\infty}\alpha^{j}w[n-j]
         \]
         This series converges in mean square, since $\sum_j|\alpha|^j<\infty$ and $\E[w^2[n]]=\sigma^2+\mu^2$ is bounded.
-        Indeed, by Minkowski's inequality the partial sums are Cauchy in mean square:
+        Indeed, by Minkowski's inequality (\Cref{thm:minkowski}) the partial sums are Cauchy in mean square:
         \[
-            \Bigg(\E\Bigg[\bigg(\sum_{j=N}^{M}\alpha^j w[n-j]\bigg)^2\Bigg]\Bigg)^{1/2}\leq\sqrt{\sigma^2+\mu^2}\sum_{j=N}^{M}|\alpha|^j\xrightarrow[N,M\to\infty]{}0.
+            \Bigg(\E\Bigg[\bigg(\sum_{j=N}^{M}\alpha^j w[n-j]\bigg)^2\Bigg]\Bigg)^{1/2}\leq\sqrt{\sigma^2+\mu^2}\sum_{j=N}^{M}|\alpha|^j\xrightarrow[N,M\to\infty]{}0
         \]
         Mean-square convergence implies that the mean and autocorrelation of the limit are the limits of the means and autocorrelations computed above.
         Since $\alpha^{n-n_0+1}\to 0$ as $n_0\to-\infty$ (because $|\alpha|<1$), $x[n]$ is WSS with mean and autocorrelation
         \[
-            \mu_X = \frac{\mu}{1-\alpha},
+            \mu_X = \frac{\mu}{1-\alpha}
         \]
         \[
-            R_X[k]=\sigma^2\cdot\frac{\alpha^{|k|}}{1-\alpha^2}+\mu_X^2.
+            R_X[k]=\sigma^2\cdot\frac{\alpha^{|k|}}{1-\alpha^2}+\mu_X^2
         \]
         \item \textbf{Single-sided AR}: If $n_0$ is finite, the process is asymptotically WSS (as $n-n_0\gg 1$), but it is not WSS in the classic sense.
         The terms $\alpha^{n-n_0+1}$ in the mean and $\alpha^{(n-n_0+1)+(m-n_0+1)}$ in the autocovariance represent the transient memory of the zero initial condition $x[n]=0$ for $n<n_0$.

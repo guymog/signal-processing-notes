@@ -1,0 +1,125 @@
+\chapter{Digital Communications}
+\label{ch:comms}
+
+\section{Intersymbol Interference (ISI)}
+
+Intersymbol interference (ISI) is a phenomenon in digital communications where the symbols transmitted over a channel interfere with each other,
+leading to distortion and errors in the received signal.
+Assume a sequence of symbols $\{x[m]\}$ is pulse shaped using a pulse $p(t)$, resulting in the continuous-time signal $x(t)$.
+No assumption is made on the support of $p(t)$, except where stated (e.g., in \Cref{prop:nyquist-support}).
+The signal $x(t)$ passes through a filter $h(t)$, which models the combined effect of the channel and the receive filter,
+and the output $y(t)$ is sampled at intervals of $T$, resulting in the discrete signal $y[n]\triangleq y(nT)$.
+Define the overall pulse $v(t)$ and its samples $v[n]$ by
+\[
+    x(t)=\sum_{m} x[m]\cdot p(t-mT),\qquad v(t)\triangleq p(t)*h(t),\qquad v[n]\triangleq v(nT)
+\]
+Then
+\[
+    y(t)=\sum_{m} x[m]\cdot v(t-mT)
+\]
+\begin{align*}
+    y[n] &= \sum_{m} x[m]\cdot v((n-m)T)=\sum_{m} x[m]\cdot v[n-m] \\
+    &= v[0]\cdot x[n] + \underbrace{\sum_{m\neq n} x[m]\cdot v[n-m]}_{\text{ISI}}
+\end{align*}
+The first term is the desired symbol, scaled by $v[0]$, and the second is the interference from all other symbols.
+
+\begin{theorem}[Nyquist ISI Criterion]
+    \label{thm:nyquist-isi}
+    The samples are free of ISI, i.e., $y[n]=v[0]\cdot x[n]$ with $v[0]\neq0$ for every symbol sequence, if and only if:
+    \[
+        v[n]=v[0]\cdot\delta[n],\qquad v[0]\neq0
+    \]
+    Equivalently, in the frequency domain, where $V(f)$ is the Fourier transform of $v(t)$:
+    \[
+        \sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big) = v[0]\cdot T\quad\text{for all }f
+    \]
+\end{theorem}
+
+\begin{proof}
+    (\textbf{Time Domain}). By the decomposition above, the ISI term vanishes for every symbol sequence if and only if $v[n-m]=0$ for all $m\neq n$,
+    i.e., $v[k]=0$ for all $k\neq0$. The condition $v[0]\neq0$ ensures that the desired symbol is not lost.
+
+    (\textbf{Frequency Domain}). Using the Fourier transform of an ideally sampled signal:
+    \begin{align*}
+        \frac{1}{T}\sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big)
+        &= \mathcal{F}\Big\{v(t)\cdot\sum_{n}\delta(t-nT)\Big\}(f) \\
+        &= \mathcal{F}\Big\{\sum_{n}v[n]\,\delta(t-nT)\Big\}(f) \\
+        &= \sum_{n}v[n]\,e^{-j2\pi fnT} = V(e^{j2\pi fT})
+    \end{align*}
+    Hence the frequency-domain condition $\sum_k V(f-\frac{k}{T})=v[0]\cdot T$ for all $f$ is equivalent to $V(e^{j2\pi fT})=v[0]$ for all $f$.
+    The DTFT of $v[0]\cdot\delta[n]$ is the constant $v[0]$, and the DTFT determines the sequence uniquely,
+    so $V(e^{j2\pi fT})=v[0]$ for all $f$ if and only if $v[n]=v[0]\cdot\delta[n]$, which is the time-domain condition.
+\end{proof}
+
+\begin{remark}
+    \label{rem:nyquist-delayed}
+    The Nyquist ISI criterion can be generalized to a delayed pulse, $v[n]=v[n_0]\cdot\delta[n-n_0]$ with $v[n_0]\neq0$ for some integer $n_0$.
+    Then $y[n]=v[n_0]\cdot x[n-n_0]$, i.e., each symbol is received free of ISI, $n_0$ samples later.
+    Since the DTFT of $v[n_0]\cdot\delta[n-n_0]$ is $v[n_0]\cdot e^{-j2\pi fn_0T}$, the frequency-domain condition becomes
+    \[
+        \sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big) = v[n_0]\cdot T\cdot e^{-j2\pi f n_0 T}
+    \]
+\end{remark}
+
+\begin{proposition}
+    \label{prop:nyquist-support}
+    Let $p(t)$ and $h(t)$ be bounded functions (in particular, without impulses) with support in $[0,T]$.
+    Then $v[n]=v[1]\cdot\delta[n-1]$. Hence, if $v[1]=v(T)\neq0$, then $v(t)$ satisfies the delayed Nyquist ISI criterion (\Cref{rem:nyquist-delayed}) with $n_0=1$.
+\end{proposition}
+
+\begin{proof}
+    The convolution $v(t)$ has support in $[0,2T]$, so $v[n]=0$ for $n\notin\{0,1,2\}$. Moreover,
+    \[
+        v[0]=\int_{-\infty}^{\infty}p(\tau)\,h(-\tau)\,d\tau=0
+    \]
+    since the integrand is nonzero only where $\tau\in[0,T]$ and $-\tau\in[0,T]$, i.e., only at the single point $\tau=0$.
+    Similarly, $v[2]=\int p(\tau)\,h(2T-\tau)\,d\tau=0$, since the integrand is nonzero only at $\tau=T$.
+    Hence $v[n]=v[1]\cdot\delta[n-1]$.
+\end{proof}
+
+\begin{remark}
+    In the setup of \Cref{prop:nyquist-support}, $v[0]=0$, so the undelayed criterion ($n_0=0$) can never hold, which is why the delayed form is needed.
+    The condition $v[1]=v(T)\neq0$ is not automatic: for example, if $p(t)$ and $h(t)$ are both supported in $[0,T/4]$, then $v(t)$ is supported in $[0,T/2]$ and $v(T)=0$.
+    A natural choice that guarantees it is the matched filter $h(t)=p(T-t)$, which gives
+    \[
+        v[1]=\int_{0}^{T}p(\tau)\,h(T-\tau)\,d\tau=\int_{0}^{T}p^2(\tau)\,d\tau>0
+    \]
+    for any nonzero pulse. The boundedness assumption is also necessary: for the ideal channel $h(t)=\delta(t)$, we get $v(t)=p(t)$,
+    so $v[0]=p(0)$ and $v[1]=p(T)$ may both be nonzero.
+\end{remark}
+
+\begin{remark}[Nyquist Bandwidth]
+    \label{rem:nyquist-bandwidth}
+    A corollary of the frequency-domain condition in \Cref{thm:nyquist-isi} is that the overall pulse $v(t)$ cannot have a single-sided bandwidth
+    smaller than $B_{\min}=\frac{1}{2T}$\,Hz, since the sum of shifted copies of $V(f)$ (where the shifts are by $\frac{1}{T}$) must be constant for all $f$.
+
+    \textbf{The bound is achieved by the sinc pulse}:
+    \[
+        V(f)=v[0]\cdot T\cdot\mathrm{rect}(fT), \qquad v(t)=v[0]\cdot\mathrm{sinc}\Big(\frac{t}{T}\Big)
+    \]
+    whose bandwidth is exactly $\frac{1}{2T}$\,Hz: its shifted copies tile the frequency axis with no gaps and no overlaps, so their sum is exactly $v[0]\cdot T$.
+    Equivalently, in the time domain, $\mathrm{sinc}(n)=\delta[n]$. Hence $B_{\min}=\frac{1}{2T}$ is the minimum bandwidth.
+
+    Conversely, a channel with single-sided bandwidth $W$ can carry at most $2W$ symbols per second without ISI. This is the \emph{Nyquist rate}.
+\end{remark}
+
+\begin{remark}
+    \label{rem:nyquist-vs-sampling}
+    With sampling rate $f_s=\frac{1}{T}$ and single-sided bandwidth $W$, the Nyquist ISI criterion and the sampling theorem point in opposite directions:
+    \[
+        \text{zero ISI:}\quad f_s\leq 2W \qquad\qquad \text{no aliasing:}\quad f_s\geq 2W
+    \]
+    There is no contradiction, since the two conditions protect different things.
+    \begin{itemize}
+        \item The \textbf{sampling theorem} aims to recover the \emph{entire waveform} from its samples.
+        This requires the spectral copies created by sampling, spaced $f_s$ apart, \emph{not to overlap}.
+        If $f_s>2W$, however, the zero-ISI condition cannot hold: each sample mixes several symbols, so the symbols cannot be read off sample by sample.
+        \item The \textbf{Nyquist ISI criterion} aims to recover only the \emph{symbols} $x[m]$, one per sample, and ignores the waveform between the samples.
+        This requires the spectral copies to \emph{cover the frequency axis with no gaps}, so that their sum can be a nonzero constant.
+        When $f_s<2W$, the copies must overlap, i.e., aliasing is required. The waveform then cannot be recovered by sinc interpolation,
+        but it can still be rebuilt from the recovered symbols, as $y(t)=\sum_m\frac{y[m]}{v[0]}\,v(t-mT)$.
+    \end{itemize}
+    Both conditions hold only when $W=\frac{f_s}{2}$ and the copies tile the axis exactly, i.e., for the sinc pulse of \Cref{rem:nyquist-bandwidth},
+    which is both free of ISI and recoverable from its samples by sinc interpolation.
+    Note that the relevant bandwidth is that of the overall pulse $v(t)=p(t)*h(t)$, since the receiver samples $y(t)$.
+\end{remark}
