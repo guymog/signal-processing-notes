@@ -1,3 +1,4 @@
+\usepackage[normalem]{ulem}  % for text underlines
 \usepackage{amsthm}  % for theorem environements
 \usepackage{amssymb}  % for \mathbb
 \usepackage{amsmath,amssymb}  % amsmath for align*
@@ -6,6 +7,7 @@
 \usepackage{bm} % for bold math
 \usepackage{graphicx}  % for including images (\includegraphics)
 \usepackage{tikz}  % for drawing figures
+\usepackage{booktabs}  % for \toprule, \midrule, \bottomrule in tables
 \usepackage{hyperref}  % for \cite, \ref
 \usepackage{cleveref}
 \usepackage[backend=biber,style=alphabetic]{biblatex}
@@ -16,6 +18,7 @@
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[chapter]
 \newtheorem{proposition}{Proposition}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
 
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[chapter]
@@ -26,4 +29,5 @@
 
 % Custom macros
 \newcommand{\E}{\mathbb{E}}
+\newcommand{\sinc}{\mathrm{sinc}}
 % \newcommand{\Rx}{R_X}

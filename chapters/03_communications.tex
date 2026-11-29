@@ -5,15 +5,21 @@
 
 Intersymbol interference (ISI) is a phenomenon in digital communications where the symbols transmitted over a channel interfere with each other,
 leading to distortion and errors in the received signal.
-Assume a sequence of symbols $\{x[m]\}$ is pulse shaped using a pulse $p(t)$, resulting in the continuous-time signal $x(t)$.
-No assumption is made on the support of $p(t)$, except where stated (e.g., in \Cref{prop:nyquist-support}).
-The signal $x(t)$ passes through a filter $h(t)$, which models the combined effect of the channel and the receive filter,
-and the output $y(t)$ is sampled at intervals of $T$, resulting in the discrete signal $y[n]\triangleq y(nT)$.
-Define the overall pulse $v(t)$ and its samples $v[n]$ by
+
+Assume a sequence of symbols $\{x[m]\}$ is pulse shaped using a pulse $p(t)$ and \textbf{\emph{symbol rate}} $\frac{1}{T}$ (also called the signaling rate or \textbf{\emph{baud rate}}),
+resulting in the continuous-time signal:
 \[
-    x(t)=\sum_{m} x[m]\cdot p(t-mT),\qquad v(t)\triangleq p(t)*h(t),\qquad v[n]\triangleq v(nT)
+    x(t)=\sum_{m} x[m]\cdot p(t-mT)
 \]
-Then
+\textbf{Note}: No assumption is made on the support of $p(t)$ or $v(t)$, except where stated (e.g., in \Cref{prop:nyquist-support} and \Cref{rem:isi-causal}).
+
+The signal $x(t)$ passes through a filter $h(t)$, which models the \textbf{combined effect} of the channel and the receive filter,
+and the output $y(t)$ is sampled at intervals of $T$, resulting in the discrete signal $y[n]\triangleq y(nT)$.
+Define the overall pulse $v(t)$ and its samples $v[n]$ by:
+\[
+    v(t)\triangleq p(t)*h(t),\qquad v[n]\triangleq v(nT)
+\]
+Then:
 \[
     y(t)=\sum_{m} x[m]\cdot v(t-mT)
 \]
@@ -23,9 +29,23 @@ Then
 \end{align*}
 The first term is the desired symbol, scaled by $v[0]$, and the second is the interference from all other symbols.
 
+\begin{remark}[ISI Causality]
+    \label{rem:isi-causal}
+    If $v[k]=0\ \forall k<0$ (e.g., if $v(t)$ is causal, i.e., $v(t)=0\ \forall t<0$) and the symbol stream is causal ($x[m]=0\ \forall m<0$),
+    then $y[n]=0$ for $n<0$, and for $n\geq0$ the ISI in sample $n$ comes only from the past symbols $\{x[m]\}_{m=0}^{n-1}$,
+    weighted by the pulse samples $\{v[k]\}_{k=1}^{n}$:
+    \[
+        y[n] = v[0]\cdot x[n] + \sum_{m=0}^{n-1} x[m]\cdot v[n-m],\qquad n\geq0
+    \]
+    Note that if $v(t)$ is causal and continuous, then $v[0]=v(0)=0$, so the desired term vanishes.
+    In this case the relevant criterion is the delayed one (\Cref{rem:nyquist-delayed}), as in \Cref{prop:nyquist-support}.
+\end{remark}
+
+\subsection{Nyquist ISI Criterion}
+
 \begin{theorem}[Nyquist ISI Criterion]
     \label{thm:nyquist-isi}
-    The samples are free of ISI, i.e., $y[n]=v[0]\cdot x[n]$ with $v[0]\neq0$ for every symbol sequence, if and only if:
+    The samples are free of ISI, i.e., $y[n]=v[0]\cdot x[n]$ with $v[0]\neq0$ for every symbol sequence $\{x[n]\}$, \textbf{if and only if}:
     \[
         v[n]=v[0]\cdot\delta[n],\qquad v[0]\neq0
     \]
@@ -36,10 +56,7 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
 \end{theorem}
 
 \begin{proof}
-    (\textbf{Time Domain}). By the decomposition above, the ISI term vanishes for every symbol sequence if and only if $v[n-m]=0$ for all $m\neq n$,
-    i.e., $v[k]=0$ for all $k\neq0$. The condition $v[0]\neq0$ ensures that the desired symbol is not lost.
-
-    (\textbf{Frequency Domain}). Using the Fourier transform of an ideally sampled signal:
+    Using the Fourier transform of an ideally sampled signal:
     \begin{align*}
         \frac{1}{T}\sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big)
         &= \mathcal{F}\Big\{v(t)\cdot\sum_{n}\delta(t-nT)\Big\}(f) \\
@@ -51,7 +68,7 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
     so $V(e^{j2\pi fT})=v[0]$ for all $f$ if and only if $v[n]=v[0]\cdot\delta[n]$, which is the time-domain condition.
 \end{proof}
 
-\begin{remark}
+\begin{remark}[Delayed Nyquist ISI Criterion]
     \label{rem:nyquist-delayed}
     The Nyquist ISI criterion can be generalized to a delayed pulse, $v[n]=v[n_0]\cdot\delta[n-n_0]$ with $v[n_0]\neq0$ for some integer $n_0$.
     Then $y[n]=v[n_0]\cdot x[n-n_0]$, i.e., each symbol is received free of ISI, $n_0$ samples later.
@@ -77,33 +94,42 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
     Hence $v[n]=v[1]\cdot\delta[n-1]$.
 \end{proof}
 
-\begin{remark}
+\begin{remark}[Notes on \Cref{prop:nyquist-support}]
     In the setup of \Cref{prop:nyquist-support}, $v[0]=0$, so the undelayed criterion ($n_0=0$) can never hold, which is why the delayed form is needed.
-    The condition $v[1]=v(T)\neq0$ is not automatic: for example, if $p(t)$ and $h(t)$ are both supported in $[0,T/4]$, then $v(t)$ is supported in $[0,T/2]$ and $v(T)=0$.
-    A natural choice that guarantees it is the matched filter $h(t)=p(T-t)$, which gives
-    \[
-        v[1]=\int_{0}^{T}p(\tau)\,h(T-\tau)\,d\tau=\int_{0}^{T}p^2(\tau)\,d\tau>0
-    \]
-    for any nonzero pulse. The boundedness assumption is also necessary: for the ideal channel $h(t)=\delta(t)$, we get $v(t)=p(t)$,
+    The condition $v[1]=v(T)\neq0$ is not automatic: for example, if $p(t)$ and $h(t)$ are both supported in $[0,T/2]$, then $v(t)$ is supported in $[0,T]$ and $v(T)=0$
+    since the integrand is nonzero only at $\tau=T/2$.
+    A natural choice that guarantees $v(T)\neq 0$ is the matched filter $h(t)=p^*(T-t)$, for which $v[1]=\int_{0}^{T} |p(\tau)|^2\,d\tau>0\ \forall p\not\equiv 0$.
+    The boundedness assumption is also necessary: for the ideal channel $h(t)=\delta(t)$, we get $v(t)=p(t)$,
     so $v[0]=p(0)$ and $v[1]=p(T)$ may both be nonzero.
 \end{remark}
 
-\begin{remark}[Nyquist Bandwidth]
-    \label{rem:nyquist-bandwidth}
-    A corollary of the frequency-domain condition in \Cref{thm:nyquist-isi} is that the overall pulse $v(t)$ cannot have a single-sided bandwidth
-    smaller than $B_{\min}=\frac{1}{2T}$\,Hz, since the sum of shifted copies of $V(f)$ (where the shifts are by $\frac{1}{T}$) must be constant for all $f$.
+\subsection{Minimum Bandwidth and the Sinc Pulse}
 
-    \textbf{The bound is achieved by the sinc pulse}:
+\begin{corollary}[Nyquist Bandwidth]
+    \label{cor:nyquist-bandwidth}
+    If $v(t)$ satisfies the Nyquist ISI criterion (\Cref{thm:nyquist-isi}) and has single-sided bandwidth $W$ (i.e., $V(f)=0\ \forall|f|>W$), then:
+    \[
+        W\geq B_N\triangleq\frac{1}{2T}
+    \]
+    where $B_N$ is called the \textbf{\emph{Nyquist bandwidth}}
+    (as copies of $V(f)$ shifted by $\frac{1}{T}$ cannot cover the frequency axis if each is narrower than $\frac{1}{T}$).
+\end{corollary}
+
+\begin{remark}[Sinc Pulse]
+    \label{rem:sinc-pulse}
+    The bound of \Cref{cor:nyquist-bandwidth} is achieved by the \textbf{sinc pulse}, whose bandwidth is exactly $\frac{1}{2T}$\,Hz:
     \[
         V(f)=v[0]\cdot T\cdot\mathrm{rect}(fT), \qquad v(t)=v[0]\cdot\mathrm{sinc}\Big(\frac{t}{T}\Big)
     \]
-    whose bandwidth is exactly $\frac{1}{2T}$\,Hz: its shifted copies tile the frequency axis with no gaps and no overlaps, so their sum is exactly $v[0]\cdot T$.
-    Equivalently, in the time domain, $\mathrm{sinc}(n)=\delta[n]$. Hence $B_{\min}=\frac{1}{2T}$ is the minimum bandwidth.
+    Its shifted copies tile the frequency axis with no gaps and no overlaps, so their sum is exactly $v[0]\cdot T$.
+    Consistently, in the time domain, $\mathrm{sinc}(n)=\delta[n]$. Hence the Nyquist bandwidth $B_N=\frac{1}{2T}$ is the minimum bandwidth.
 
-    Conversely, a channel with single-sided bandwidth $W$ can carry at most $2W$ symbols per second without ISI. This is the \emph{Nyquist rate}.
+    In other words, a channel with single-sided bandwidth $W$ can carry at most $2W$ symbols per second without ISI, i.e., $\frac{1}{T}\leq2W$,
+    with equality only for the sinc pulse. This upper bound is the \textbf{\emph{Nyquist symbol rate}}.
+    Pulses with excess bandwidth achieve only a fraction of it; e.g., the raised cosine achieves $\frac{1}{T}=\frac{2W}{1+\beta}$ (\Cref{sec:raised-cosine}).
 \end{remark}
 
-\begin{remark}
+\begin{remark}[ISI vs. Sampling Theorem]
     \label{rem:nyquist-vs-sampling}
     With sampling rate $f_s=\frac{1}{T}$ and single-sided bandwidth $W$, the Nyquist ISI criterion and the sampling theorem point in opposite directions:
     \[
@@ -113,13 +139,169 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
     \begin{itemize}
         \item The \textbf{sampling theorem} aims to recover the \emph{entire waveform} from its samples.
         This requires the spectral copies created by sampling, spaced $f_s$ apart, \emph{not to overlap}.
-        If $f_s>2W$, however, the zero-ISI condition cannot hold: each sample mixes several symbols, so the symbols cannot be read off sample by sample.
+        If $f_s>2W$, however, the copies leave gaps between them, so the zero-ISI condition cannot hold (\Cref{cor:nyquist-bandwidth}),
+        and the symbols cannot be read off sample by sample.
         \item The \textbf{Nyquist ISI criterion} aims to recover only the \emph{symbols} $x[m]$, one per sample, and ignores the waveform between the samples.
         This requires the spectral copies to \emph{cover the frequency axis with no gaps}, so that their sum can be a nonzero constant.
         When $f_s<2W$, the copies must overlap, i.e., aliasing is required. The waveform then cannot be recovered by sinc interpolation,
         but it can still be rebuilt from the recovered symbols, as $y(t)=\sum_m\frac{y[m]}{v[0]}\,v(t-mT)$.
     \end{itemize}
-    Both conditions hold only when $W=\frac{f_s}{2}$ and the copies tile the axis exactly, i.e., for the sinc pulse of \Cref{rem:nyquist-bandwidth},
+    Both conditions hold only when $W=\frac{f_s}{2}$ and the copies tile the axis exactly, i.e., for the sinc pulse of \Cref{rem:sinc-pulse},
     which is both free of ISI and recoverable from its samples by sinc interpolation.
     Note that the relevant bandwidth is that of the overall pulse $v(t)=p(t)*h(t)$, since the receiver samples $y(t)$.
+\end{remark}
+
+\begin{remark}[Sinc Timing Sensitivity]
+    \label{rem:timing-sensitivity}
+    Suppose the receiver samples with a timing offset $\tau=\epsilon T$, $0<\epsilon<1$, so that:
+    \[
+        y(nT+\tau)=\sum_m x[m]\cdot v\big((n-m)T+\tau\big)
+    \]
+    and the samples $v(kT+\tau)$, $k\neq0$, are no longer zero.
+    For $v(t)=\sinc(t/T)$:
+    \[
+        |\sinc(k+\epsilon)|=\frac{|\sin(\pi (k+\epsilon))|}{\pi |k+\epsilon|} = \frac{|\sin(\pi k)\cos(\pi \epsilon)+\cos(\pi k)\sin(\pi \epsilon)|}{\pi |k+\epsilon|} = \frac{|\sin(\pi\epsilon)|}{\pi|k+\epsilon|}
+    \]
+    For symbols with $|x[m]|\leq A$, in the worst case, they are chosen as $x[m]=A\cdot\mathrm{sign}(v\big((n-m)T+\tau\big))$.
+    With $k=n-m$ (so $k>0$ are past symbols and $k<0$ are future symbols), the ISI from $K\gg1$ symbols on each side of the current one is therefore:
+    \begin{align*}
+        \sum_{0<|k|\leq K} A|\sinc(k+\epsilon)|
+        &= \frac{A|\sin\pi\epsilon|}{\pi}\Bigg[\underbrace{\sum_{k=1}^{K}\frac{1}{k+\epsilon}}_{\text{past symbols},\ \sim\ln K}+\underbrace{\sum_{k=1}^{K}\frac{1}{k-\epsilon}}_{\text{future symbols},\ \sim\ln K}\Bigg] \\
+        &\approx \frac{2A|\sin\pi\epsilon|}{\pi}\ln K
+    \end{align*}
+    Hence, the worst-case ISI grows without bound as $K\to\infty$.
+    Thus, while the sinc pulse achieves the minimum bandwidth, it is \textbf{impractical}:
+    its tails decay only as $1/|t|$, which makes it very sensitive to timing errors.
+\end{remark}
+
+\subsection{Raised-Cosine Pulses}
+\label{sec:raised-cosine}
+
+The raised-cosine family addresses the impracticality of the sinc pulse (\Cref{rem:timing-sensitivity}),
+trading extra bandwidth (up to twice the Nyquist bandwidth $B_N$) for a smooth spectrum and fast-decaying tails.
+
+\begin{definition}[Raised-Cosine Pulse]
+    \label{def:raised-cosine}
+    For a \emph{roll-off factor} $\beta\in(0,1]$, the raised-cosine pulse is defined in the frequency domain by:
+    \[
+        V(f)=
+        \begin{cases}
+            T, & |f|\leq\frac{1-\beta}{2T} \\
+            \frac{T}{2}\Big[1+\cos\Big(\frac{\pi T}{\beta}\Big(|f|-\frac{1-\beta}{2T}\Big)\Big)\Big], & \frac{1-\beta}{2T}<|f|\leq\frac{1+\beta}{2T} \\
+            0, & \text{otherwise}
+        \end{cases}
+    \]
+    and, equivalently, in the time domain by:
+    \[
+        v(t)=\mathrm{sinc}\Big(\frac{t}{T}\Big)\cdot\frac{\cos(\pi\beta t/T)}{1-(2\beta t/T)^2}
+    \]
+    The removable singularities at $t=\pm\frac{T}{2\beta}$ are filled in by continuity, so that:
+    \[
+        v\Big(\pm\frac{T}{2\beta}\Big)=\frac{\pi}{4}\,\mathrm{sinc}\Big(\frac{1}{2\beta}\Big)
+    \]
+    The sinc pulse in \Cref{rem:sinc-pulse} is the limit $\beta\to0$ of $v(t)$ with $v[0]=1$:
+    \[
+        \lim_{\beta\to0}v(t)=\sinc\Big(\frac{t}{T}\Big)
+    \]
+\end{definition}
+
+The spectrum is flat up to $\frac{1-\beta}{2T}$, rolls off as a half-period of a cosine, and vanishes beyond $\frac{1+\beta}{2T}$.
+Its single-sided bandwidth is therefore:
+\[
+    W=\frac{1+\beta}{2T}=(1+\beta)\cdot B_N
+\]
+i.e., $\beta$ is the \emph{excess bandwidth} relative to the Nyquist bandwidth $B_N$ of \Cref{cor:nyquist-bandwidth}.
+For $\beta=1$ the bandwidth doubles to $W=\frac{1}{T}$. Equivalently, for a channel of bandwidth $W$ using raised-cosine pulses, the symbol rate is $\frac{1}{T}=\frac{2W}{1+\beta}$.
+
+\begin{proposition}[Vestigial Symmetry]
+    \label{prop:vestigial-symmetry}
+    Let $V(f)$ be even, and zero for $|f|\geq\frac{1}{T}$. If $V(f)$ is antisymmetric about the point $\big(\frac{1}{2T},\frac{T}{2}\big)$,
+    i.e., has \textbf{vestigial symmetry}:
+    \[
+        V\Big(\frac{1}{2T}-\varphi\Big)+V\Big(\frac{1}{2T}+\varphi\Big)=T,\qquad 0\leq\varphi\leq\frac{1}{2T}
+    \]
+    then $v(t)$ is \textbf{free of ISI} with $v[0]=1$, and $V(\frac{1}{2T})=\frac{T}{2}$.
+    For a general $v[0]$, replace $T$ on the right-hand side by $v[0]\cdot T$.
+\end{proposition}
+
+\begin{proof}
+    Since the sum $\sum_k V\big(f-\frac{k}{T}\big)$ in the frequency-domain ISI condition is periodic in $f$ with period $\frac{1}{T}$,
+    it suffices to check $f\in\big[0,\frac{1}{T}\big]$. Since $V(f)=0$ for $|f|\geq\frac{1}{T}$, only copies $k=0$ and $k=1$ can be nonzero there, and since $V$ is even:
+    \[
+        \sum_k V\Big(f-\frac{k}{T}\Big)=V(f)+V\Big(f-\frac{1}{T}\Big)=V(f)+V\Big(\frac{1}{T}-f\Big),\quad f\in\Big[0,\frac{1}{T}\Big]
+    \]
+    Substituting $f=\frac{1}{2T}-\varphi$ with $|\varphi|\leq\frac{1}{2T}$, the ISI condition follows directly from the vestigial symmetry.
+    The resulting sum $T=v[0]\cdot T$ gives $v[0]=1$.
+    Specifically for $\varphi=0$, vestigial symmetry gives $2V(\frac{1}{2T})=T \Rightarrow V(\frac{1}{2T})=\frac{T}{2}$.
+\end{proof}
+
+\begin{proposition}
+    \label{prop:raised-cosine-isi}
+    The raised-cosine pulse satisfies the Nyquist ISI criterion (\Cref{thm:nyquist-isi}) with $v[0]=1$, i.e., $v[n]=\delta[n]$.
+\end{proposition}
+
+\begin{proof}
+    (Time Domain). For $n\neq0$, $\sinc(n)=0$, and the second factor is finite unless $\frac{1}{2\beta}=|n|$,
+    in which case $v(nT)=\frac{\pi}{4}\sinc(n)=0$ as well. For $n=0$, $\sinc(0)=1$ and the second factor is also $1$, so that $v[0]=1$.
+
+    (Frequency Domain). Since $V$ is even with $V(f)=0$ for $|f|\geq\frac{1+\beta}{2T}$, in particular for $|f|\geq\frac{1}{T}$,
+    from \Cref{prop:vestigial-symmetry} it is enough to prove that $V(f)$ has vestigial symmetry.
+    Let $f=\frac{1}{2T}\pm\varphi$ with $0\leq\varphi\leq\frac{1}{2T}$.
+    \begin{itemize}
+        \item If $\frac{\beta}{2T}\leq\varphi\leq\frac{1}{2T}$, then $V(\frac{1}{2T}-\varphi)=T$ and $V(\frac{1}{2T}+\varphi)=0$ so the sum is $T+0=T$.
+        \item If $0\leq\varphi\leq\frac{\beta}{2T}$, then both points lie in the roll-off region. It holds that:
+        \begin{align*}
+            &\cos\Big(\frac{\pi T}{\beta}\Big(\frac{1}{2T}\pm\varphi-\frac{1-\beta}{2T}\Big)\Big) \\ 
+            &= \cos\Big(\frac{\pi T}{\beta}\Big(\pm\varphi+\frac{\beta}{2T}\Big)\Big) = \cos\Big(\frac{\pi}{2}\pm\frac{\pi T\varphi}{\beta}\Big) \\
+            &= \mp\sin\Big(\frac{\pi T\varphi}{\beta}\Big)\triangleq\mp s
+        \end{align*}
+        so the sum is $\frac{T}{2}(1+s)+\frac{T}{2}(1-s)=T$. 
+    \end{itemize}
+\end{proof}
+
+\begin{remark}[Raised-Cosine Timing Robustness]
+    \label{rem:rc-timing}
+    In contrast to the sinc pulse (\Cref{rem:timing-sensitivity}), the raised cosine with $\beta>0$ is robust to a timing offset $\tau=\epsilon T$.
+    Its tails decay as $1/|t|^3$ (the sinc factor contributes $1/|t|$ and the second factor $1/t^2$), while those of $\sinc(t/T)$ decay only as $1/|t|$.
+    Hence $\sum_k|v(kT+\tau)|$ converges, so the worst-case ISI is bounded even over infinitely many symbols,
+    and since $v(kT)=0$ for $k\neq0$, it tends to zero as $\epsilon\to0$.
+    Larger $\beta$ shrinks the tails (their constant is proportional to $1/\beta^2$), giving more robustness at the cost of more bandwidth.
+\end{remark}
+
+\begin{remark}[Other Vestigial Pulses]
+    \label{rem:trapezoid}
+    For a roll-off factor $\beta\in(0,1]$, a simpler type of pulse which meets the conditions of \Cref{prop:vestigial-symmetry} is the frequency-domain trapezoid:
+    \[
+        V(f)=
+        \begin{cases}
+            T, & |f|\leq\frac{1-\beta}{2T} \\
+            \frac{T^2}{\beta}\Big(\frac{1+\beta}{2T}-|f|\Big), & \frac{1-\beta}{2T}<|f|\leq\frac{1+\beta}{2T} \\
+            0, & \text{otherwise}
+        \end{cases}
+    \]
+    It is the convolution of $T\cdot\mathrm{rect}(fT)$ with $\frac{T}{\beta}\cdot\mathrm{rect}\big(\frac{fT}{\beta}\big)$, so in the time domain:
+    \[
+        v(t)=\sinc\Big(\frac{t}{T}\Big)\cdot\sinc\Big(\frac{\beta t}{T}\Big)
+    \]
+    This pulse is free of ISI, by \Cref{prop:vestigial-symmetry} or directly from:
+    \[
+        v(nT)=\sinc(n)\cdot\sinc(\beta n)=\delta[n]
+    \]
+    As with the raised cosine, the limit $\beta\to0$ recovers the sinc pulse.
+    However, its tails decay only as $1/t^2$ (one $1/|t|$ from each sinc factor), i.e., one power of $|t|$ slower than the raised cosine.
+
+    More generally, the smoothness of a piecewise-smooth $V(f)$ determines the tail decay of $v(t)$:
+    if the first discontinuity is in the $m$-th derivative of $V(f)$, then the tails decay as $1/|t|^{m+1}$.
+    \begin{center}
+        \begin{tabular}{llcc}
+            \toprule
+            \textbf{Pulse} & \textbf{First discontinuity} & $m$ & \textbf{Tail decay} \\
+            \midrule
+            Sinc & $V$ (brick wall) & $0$ & $1/|t|$ \\
+            Trapezoid & $V'$ (corners) & $1$ & $1/t^2$ \\
+            Raised cosine & $V''$ & $2$ & $1/|t|^3$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    This is why the raised cosine, with its smooth roll-off, is the standard choice.
 \end{remark}
