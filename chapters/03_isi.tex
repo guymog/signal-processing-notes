@@ -1,10 +1,11 @@
-\chapter{Digital Communications}
-\label{ch:comms}
-
-\section{Intersymbol Interference (ISI)}
+\chapter{Intersymbol Interference (ISI)}
+\label{ch:isi}
 
 Intersymbol interference (ISI) is a phenomenon in digital communications where the symbols transmitted over a channel interfere with each other,
 leading to distortion and errors in the received signal.
+
+\section{System Model}
+\label{sec:isi-model}
 
 Assume a sequence of symbols $\{x[m]\}$ is pulse shaped using a pulse $p(t)$ and \textbf{\emph{symbol rate}} $\frac{1}{T}$ (also called the signaling rate or \textbf{\emph{baud rate}}),
 resulting in the continuous-time signal:
@@ -41,7 +42,8 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
     In this case the relevant criterion is the delayed one (\Cref{rem:nyquist-delayed}), as in \Cref{prop:nyquist-support}.
 \end{remark}
 
-\subsection{Nyquist ISI Criterion}
+\section{Nyquist ISI Criterion}
+\label{sec:nyquist-isi}
 
 \begin{theorem}[Nyquist ISI Criterion]
     \label{thm:nyquist-isi}
@@ -103,7 +105,8 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
     so $v[0]=p(0)$ and $v[1]=p(T)$ may both be nonzero.
 \end{remark}
 
-\subsection{Minimum Bandwidth and the Sinc Pulse}
+\section{Minimum Bandwidth and the Sinc Pulse}
+\label{sec:sinc}
 
 \begin{corollary}[Nyquist Bandwidth]
     \label{cor:nyquist-bandwidth}
@@ -174,7 +177,7 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
     its tails decay only as $1/|t|$, which makes it very sensitive to timing errors.
 \end{remark}
 
-\subsection{Raised-Cosine Pulses}
+\section{Raised-Cosine Pulses}
 \label{sec:raised-cosine}
 
 The raised-cosine family addresses the impracticality of the sinc pulse (\Cref{rem:timing-sensitivity}),

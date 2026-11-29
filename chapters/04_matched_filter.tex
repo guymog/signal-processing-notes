@@ -1,0 +1,56 @@
+\chapter{Matched Filtering}
+\label{ch:matched-filter}
+
+In practice, the received signal is also corrupted by additive noise, so even without ISI the samples $y[n]$ are not exact copies of the transmitted symbols.
+The \textbf{\emph{matched filter}} is the receive filter that maximizes the signal-to-noise ratio (SNR) at the sampling instants,
+making each symbol as easy as possible to detect.
+Combined with the zero-ISI pulses of \Cref{ch:isi}, it leads to the root-raised-cosine pulses used in practice.
+
+\section{System Model}
+\label{sec:mf-model}
+
+We assume an \textbf{ideal (distortionless) channel}, so that, unlike in \Cref{ch:isi}, $h(t)$ is now the receive filter only.
+The transmitted signal $x(t)$ of \Cref{sec:isi-model} is corrupted by additive noise $w(t)$, so that the received signal is:
+\[
+    r(t) = x(t) + w(t) = \sum_{m} x[m]\cdot p(t-mT) + w(t)
+\]
+The noise $w(t)$ is a zero-mean \textbf{\emph{white noise}} process, independent of the symbols $\{x[m]\}$, with PSD:
+\[
+    S_w(f)=\frac{N_0}{2}\quad\forall f,\qquad\text{equivalently}\qquad R_w(\tau)=\frac{N_0}{2}\,\delta(\tau)
+\]
+Gaussianity of $w(t)$ is not needed for the SNR analysis below; it will be assumed later, when computing error probabilities.
+All signals are real-valued unless stated otherwise; conjugates are kept so that the results carry over to complex baseband signals.
+
+At the receiver, $r(t)$ passes through the receive filter $h(t)$. Define the overall pulse and the filtered noise by:
+\[
+    v(t)\triangleq p(t)*h(t),\qquad v[n]\triangleq v(nT)
+\]
+\[
+    z(t)\triangleq w(t)*h(t),\qquad z[n]\triangleq z(nT)
+\]
+Then:
+\[
+    y(t) = \sum_{m} x[m]\cdot v(t-mT) + z(t)
+\]
+And at the sampling instants:
+\[
+    y[n] = \underbrace{v[0]\cdot x[n]}_{\text{desired}}+\underbrace{\sum_{m\neq n}x[m]\cdot v[n-m]}_{\text{ISI}}+\underbrace{z[n]}_{\text{noise}}
+\]
+Thus the ISI and the noise are two separate impairments: \Cref{ch:isi} dealt with the former, and this chapter deals with the latter.
+
+Since $z(t)$ is the output of an LTI filter driven by white noise, it is a zero-mean WSS process (\Cref{ch:psd}) with:
+\[
+    S_z(f)=\frac{N_0}{2}\,|H(f)|^2,\qquad \sigma_z^2\triangleq\E\big[|z[n]|^2\big]=\frac{N_0}{2}\int_{-\infty}^{\infty}|h(t)|^2\,dt
+\]
+where the last equality follows from Parseval's theorem.
+
+
+\section{The Matched Filter}
+\label{sec:matched-filter}
+
+% TODO: SNR maximization via Cauchy--Schwarz, h(t) = p^*(T-t)
+
+\section{Root-Raised-Cosine Pulses}
+\label{sec:rrc}
+
+% TODO: splitting the raised cosine between transmitter and receiver (zero ISI + matched filtering)
