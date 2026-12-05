@@ -14,32 +14,35 @@ resulting in the continuous-time signal:
 \]
 \textbf{Note}: No assumption is made on the support of $p(t)$ or $v(t)$, except where stated (e.g., in \Cref{prop:nyquist-support} and \Cref{rem:isi-causal}).
 
-The signal $x(t)$ passes through a filter $h(t)$, which models the \textbf{combined effect} of the channel and the receive filter,
-and the output $y(t)$ is sampled at intervals of $T$, resulting in the discrete signal $y[n]\triangleq y(nT)$.
-Define the overall pulse $v(t)$ and its samples $v[n]$ by:
+The signal $x(t)$ passes through a filter $h(t)$, which models the \textbf{combined effect} of the channel and the receive filter.
+Define the overall pulse $v(t)$:
 \[
-    v(t)\triangleq p(t)*h(t),\qquad v[n]\triangleq v(nT)
+    v(t)\triangleq p(t)*h(t)
 \]
-Then:
+Then the output of the filter is:
 \[
     y(t)=\sum_{m} x[m]\cdot v(t-mT)
 \]
-\begin{align*}
-    y[n] &= \sum_{m} x[m]\cdot v((n-m)T)=\sum_{m} x[m]\cdot v[n-m] \\
-    &= v[0]\cdot x[n] + \underbrace{\sum_{m\neq n} x[m]\cdot v[n-m]}_{\text{ISI}}
-\end{align*}
-The first term is the desired symbol, scaled by $v[0]$, and the second is the interference from all other symbols.
+The output $y(t)$ is sampled at the baud rate, i.e., at times $t=nT+t_0$, where $t_0\in\mathbb{R}$ is a sampling offset.
+\[
+    y(nT+t_0) = \sum_{m} x[m]\cdot v((n-m)T+t_0) = \underbrace{v(t_0)\cdot x[n]}_{\text{desired}} + \underbrace{\sum_{k\neq 0} x[n-k]\cdot v(kT+t_0)}_{\text{ISI}}
+\]
+The first term is the desired symbol, scaled by $v(t_0)$, and the second is the \textbf{interference from all other symbols}.
+Defining the discrete-time signals $y[n]\triangleq y(nT+t_0)$ and $v[n]\triangleq v(nT+t_0)$ gives:
+\[
+    y[n] = \sum_{m} x[m]\cdot v[n-m] = v[0]\cdot x[n] + \sum_{k\neq 0} x[n-k]\cdot v[k]
+\]
 
 \begin{remark}[ISI Causality]
     \label{rem:isi-causal}
-    If $v[k]=0\ \forall k<0$ (e.g., if $v(t)$ is causal, i.e., $v(t)=0\ \forall t<0$) and the symbol stream is causal ($x[m]=0\ \forall m<0$),
+    If $v[k]=0\ \forall k<0$ and the symbol stream is causal ($x[m]=0\ \forall m<0$),
     then $y[n]=0$ for $n<0$, and for $n\geq0$ the ISI in sample $n$ comes only from the past symbols $\{x[m]\}_{m=0}^{n-1}$,
     weighted by the pulse samples $\{v[k]\}_{k=1}^{n}$:
     \[
-        y[n] = v[0]\cdot x[n] + \sum_{m=0}^{n-1} x[m]\cdot v[n-m],\qquad n\geq0
+        y[n] = v[0]\cdot x[n] + \sum_{k=1}^{n} x[n-k]\cdot v[k],\qquad n\geq0
     \]
-    Note that if $v(t)$ is causal and continuous, then $v[0]=v(0)=0$, so the desired term vanishes.
-    In this case the relevant criterion is the delayed one (\Cref{rem:nyquist-delayed}), as in \Cref{prop:nyquist-support}.
+    Note that if $v(t)$ is causal and continuous and $t_0=0$, then $v[0]=v(0)=0$, so the desired term vanishes.
+    In this case the samples must be taken at some $t_0>0$ (\Cref{rem:nyquist-offset}), e.g., $t_0=T$ as in \Cref{prop:nyquist-support}.
 \end{remark}
 
 \section{Nyquist ISI Criterion}
@@ -47,13 +50,13 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
 
 \begin{theorem}[Nyquist ISI Criterion]
     \label{thm:nyquist-isi}
-    The samples are free of ISI, i.e., $y[n]=v[0]\cdot x[n]$ with $v[0]\neq0$ for every symbol sequence $\{x[n]\}$, \textbf{if and only if}:
+    Assume $t_0=0$. The samples are free of ISI, i.e., $y(nT)=v(0)\cdot x[n]$ with $v(0)\neq0$ for every symbol sequence $\{x[n]\}$, \textbf{if and only if}:
     \[
-        v[n]=v[0]\cdot\delta[n],\qquad v[0]\neq0
+        v(nT)=v(0)\cdot\delta[n],\qquad v(0)\neq0
     \]
-    Equivalently, in the frequency domain, where $V(f)$ is the Fourier transform of $v(t)$:
+    Equivalently, in the frequency domain, where $V(f)=\mathcal{F}\{v(t)\}(f)$:
     \[
-        \sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big) = v[0]\cdot T\quad\text{for all }f
+        \sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big) = v(0)\cdot T\quad\text{for all }f
     \]
 \end{theorem}
 
@@ -65,44 +68,55 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
         &= \mathcal{F}\Big\{\sum_{n}v[n]\,\delta(t-nT)\Big\}(f) \\
         &= \sum_{n}v[n]\,e^{-j2\pi fnT} = V(e^{j2\pi fT})
     \end{align*}
-    Hence the frequency-domain condition $\sum_k V(f-\frac{k}{T})=v[0]\cdot T$ for all $f$ is equivalent to $V(e^{j2\pi fT})=v[0]$ for all $f$.
-    The DTFT of $v[0]\cdot\delta[n]$ is the constant $v[0]$, and the DTFT determines the sequence uniquely,
-    so $V(e^{j2\pi fT})=v[0]$ for all $f$ if and only if $v[n]=v[0]\cdot\delta[n]$, which is the time-domain condition.
+    Hence the frequency-domain condition $\sum_k V(f-\frac{k}{T})=v(0)\cdot T$ for all $f$ is equivalent to $V(e^{j2\pi fT})=v(0)$ for all $f$.
+    The DTFT of $v(0)\cdot\delta[n]$ is the constant $v(0)$, and the DTFT determines the sequence uniquely,
+    so $V(e^{j2\pi fT})=v(0)$ for all $f$ if and only if $v[n]=v(0)\cdot\delta[n]$, which is the time-domain condition.
 \end{proof}
 
-\begin{remark}[Delayed Nyquist ISI Criterion]
-    \label{rem:nyquist-delayed}
-    The Nyquist ISI criterion can be generalized to a delayed pulse, $v[n]=v[n_0]\cdot\delta[n-n_0]$ with $v[n_0]\neq0$ for some integer $n_0$.
-    Then $y[n]=v[n_0]\cdot x[n-n_0]$, i.e., each symbol is received free of ISI, $n_0$ samples later.
-    Since the DTFT of $v[n_0]\cdot\delta[n-n_0]$ is $v[n_0]\cdot e^{-j2\pi fn_0T}$, the frequency-domain condition becomes
+\begin{remark}[Nyquist ISI Criterion with Sampling Offset]
+    \label{rem:nyquist-offset}
+    The Nyquist ISI criterion can be generalized to any sampling offset $t_0\in\mathbb{R}$.
+    By applying \Cref{thm:nyquist-isi} to the shifted pulse $v(t+t_0)$, whose Fourier transform is $V(f)e^{j2\pi f t_0}$, sampling at $t=nT+t_0$,
+    with $v[n]=v(nT+t_0)$ as in \Cref{sec:isi-model}, gives zero ISI if and only if:
     \[
-        \sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big) = v[n_0]\cdot T\cdot e^{-j2\pi f n_0 T}
+        v[n]=v[0]\cdot\delta[n],\qquad v[0]\neq0
     \]
+    Equivalently, in the frequency domain:
+    \[
+        \sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big)\cdot e^{j2\pi (f-\frac{k}{T}) t_0} = v(t_0)\cdot T
+    \]
+    For the grid-aligned case $t_0=n_0T$, the phase factor $e^{j2\pi(f-\frac{k}{T})n_0T}=e^{j2\pi fn_0T}$ no longer depends on $k$,
+    so it can be moved to the right-hand side:
+    \begin{align*}
+        v[n]=v[0]\cdot\delta[n] &\iff v(nT)=v(n_0T)\cdot\delta[n-n_0] \\
+        &\iff \sum_{k=-\infty}^{\infty} V\Big(f-\frac{k}{T}\Big) = v(n_0T)\cdot T\cdot e^{-j2\pi f n_0T}
+    \end{align*}
 \end{remark}
 
 \begin{proposition}
     \label{prop:nyquist-support}
     Let $p(t)$ and $h(t)$ be bounded functions (in particular, without impulses) with support in $[0,T]$.
-    Then $v[n]=v[1]\cdot\delta[n-1]$. Hence, if $v[1]=v(T)\neq0$, then $v(t)$ satisfies the delayed Nyquist ISI criterion (\Cref{rem:nyquist-delayed}) with $n_0=1$.
+    Then $v(nT)=v(T)\cdot\delta[n-1]$, i.e., with $t_0=T$, $v[n]=v[0]\cdot\delta[n]$.
+    Hence, if $v(T)\neq0$, sampling at $t_0=T$ gives zero ISI (\Cref{rem:nyquist-offset}).
 \end{proposition}
 
 \begin{proof}
-    The convolution $v(t)$ has support in $[0,2T]$, so $v[n]=0$ for $n\notin\{0,1,2\}$. Moreover,
+    The convolution $v(t)$ has support in $[0,2T]$, so $v(nT)=0$ for $n\notin\{0,1,2\}$. Moreover,
     \[
-        v[0]=\int_{-\infty}^{\infty}p(\tau)\,h(-\tau)\,d\tau=0
+        v(0)=\int_{-\infty}^{\infty}p(\tau)\,h(-\tau)\,d\tau=0
     \]
     since the integrand is nonzero only where $\tau\in[0,T]$ and $-\tau\in[0,T]$, i.e., only at the single point $\tau=0$.
-    Similarly, $v[2]=\int p(\tau)\,h(2T-\tau)\,d\tau=0$, since the integrand is nonzero only at $\tau=T$.
-    Hence $v[n]=v[1]\cdot\delta[n-1]$.
+    Similarly, $v(2T)=\int p(\tau)\,h(2T-\tau)\,d\tau=0$, since the integrand is nonzero only at $\tau=T$.
+    Hence $v(nT)=v(T)\cdot\delta[n-1]$.
 \end{proof}
 
 \begin{remark}[Notes on \Cref{prop:nyquist-support}]
-    In the setup of \Cref{prop:nyquist-support}, $v[0]=0$, so the undelayed criterion ($n_0=0$) can never hold, which is why the delayed form is needed.
-    The condition $v[1]=v(T)\neq0$ is not automatic: for example, if $p(t)$ and $h(t)$ are both supported in $[0,T/2]$, then $v(t)$ is supported in $[0,T]$ and $v(T)=0$
+    In the setup of \Cref{prop:nyquist-support}, $v(0)=0$, so sampling at $t_0=0$ can never be free of ISI, which is why the samples are taken at $t_0=T$.
+    The condition $v(T)\neq0$ is not automatic: for example, if $p(t)$ and $h(t)$ are both supported in $[0,T/2]$, then $v(t)$ is supported in $[0,T]$ and $v(T)=0$
     since the integrand is nonzero only at $\tau=T/2$.
-    A natural choice that guarantees $v(T)\neq 0$ is the matched filter $h(t)=p^*(T-t)$, for which $v[1]=\int_{0}^{T} |p(\tau)|^2\,d\tau>0\ \forall p\not\equiv 0$.
+    A natural choice that guarantees $v(T)\neq 0$ is the matched filter $h(t)=p^*(T-t)$, for which $v(T)=\int_{0}^{T} |p(\tau)|^2\,d\tau>0\ \forall p\not\equiv 0$.
     The boundedness assumption is also necessary: for the ideal channel $h(t)=\delta(t)$, we get $v(t)=p(t)$,
-    so $v[0]=p(0)$ and $v[1]=p(T)$ may both be nonzero.
+    so $v(0)=p(0)$ and $v(T)=p(T)$ may both be nonzero.
 \end{remark}
 
 \section{Minimum Bandwidth and the Sinc Pulse}
@@ -110,7 +124,7 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
 
 \begin{corollary}[Nyquist Bandwidth]
     \label{cor:nyquist-bandwidth}
-    If $v(t)$ satisfies the Nyquist ISI criterion (\Cref{thm:nyquist-isi}) and has single-sided bandwidth $W$ (i.e., $V(f)=0\ \forall|f|>W$), then:
+    If $v(t)$ satisfies the Nyquist ISI criterion (\Cref{thm:nyquist-isi}, or \Cref{rem:nyquist-offset} for any offset) and has single-sided bandwidth $W$ (i.e., $V(f)=0\ \forall|f|>W$), then:
     \[
         W\geq B_N\triangleq\frac{1}{2T}
     \]
@@ -122,10 +136,11 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
     \label{rem:sinc-pulse}
     The bound of \Cref{cor:nyquist-bandwidth} is achieved by the \textbf{sinc pulse}, whose bandwidth is exactly $\frac{1}{2T}$\,Hz:
     \[
-        V(f)=v[0]\cdot T\cdot\mathrm{rect}(fT), \qquad v(t)=v[0]\cdot\mathrm{sinc}\Big(\frac{t}{T}\Big)
+        V(f)=v[0]\cdot T\cdot\mathrm{rect}(fT)\cdot e^{-j2\pi f t_0}, \qquad v(t)=v[0]\cdot\mathrm{sinc}\Big(\frac{t-t_0}{T}\Big)
     \]
-    Its shifted copies tile the frequency axis with no gaps and no overlaps, so their sum is exactly $v[0]\cdot T$.
-    Consistently, in the time domain, $\mathrm{sinc}(n)=\delta[n]$. Hence the Nyquist bandwidth $B_N=\frac{1}{2T}$ is the minimum bandwidth.
+    The phase-corrected copies $V(f-\frac{k}{T})\,e^{j2\pi(f-\frac{k}{T})t_0}=v[0]\cdot T\cdot\mathrm{rect}\big((f-\frac{k}{T})T\big)$ tile the frequency axis with no gaps and no overlaps,
+    so their sum is exactly $v[0]\cdot T$ (\Cref{rem:nyquist-offset}).
+    Consistently, in the time domain, $v[n]=v[0]\cdot\mathrm{sinc}(n)=v[0]\cdot\delta[n]$. Hence the Nyquist bandwidth $B_N=\frac{1}{2T}$ is the minimum bandwidth.
 
     In other words, a channel with single-sided bandwidth $W$ can carry at most $2W$ symbols per second without ISI, i.e., $\frac{1}{T}\leq2W$,
     with equality only for the sinc pulse. This upper bound is the \textbf{\emph{Nyquist symbol rate}}.
@@ -156,16 +171,13 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
 
 \begin{remark}[Sinc Timing Sensitivity]
     \label{rem:timing-sensitivity}
-    Suppose the receiver samples with a timing offset $\tau=\epsilon T$, $0<\epsilon<1$, so that:
-    \[
-        y(nT+\tau)=\sum_m x[m]\cdot v\big((n-m)T+\tau\big)
-    \]
-    and the samples $v(kT+\tau)$, $k\neq0$, are no longer zero.
-    For $v(t)=\sinc(t/T)$:
+    Consider the sinc pulse $v(t)=\sinc(t/T)$, which is free of ISI when sampled at $t_0=0$.
+    Suppose the receiver instead samples with a timing error, at $t_0=\epsilon T$, $0<\epsilon<1$,
+    so that the samples $v[k]=v(kT+\epsilon T)=\sinc(k+\epsilon)$, $k\neq0$, are no longer zero:
     \[
         |\sinc(k+\epsilon)|=\frac{|\sin(\pi (k+\epsilon))|}{\pi |k+\epsilon|} = \frac{|\sin(\pi k)\cos(\pi \epsilon)+\cos(\pi k)\sin(\pi \epsilon)|}{\pi |k+\epsilon|} = \frac{|\sin(\pi\epsilon)|}{\pi|k+\epsilon|}
     \]
-    For symbols with $|x[m]|\leq A$, in the worst case, they are chosen as $x[m]=A\cdot\mathrm{sign}(v\big((n-m)T+\tau\big))$.
+    For symbols with $|x[m]|\leq A$, in the worst case, they are chosen as $x[m]=A\cdot\mathrm{sign}(v[n-m])$.
     With $k=n-m$ (so $k>0$ are past symbols and $k<0$ are future symbols), the ISI from $K\gg1$ symbols on each side of the current one is therefore:
     \begin{align*}
         \sum_{0<|k|\leq K} A|\sinc(k+\epsilon)|
@@ -182,6 +194,8 @@ The first term is the desired symbol, scaled by $v[0]$, and the second is the in
 
 The raised-cosine family addresses the impracticality of the sinc pulse (\Cref{rem:timing-sensitivity}),
 trading extra bandwidth (up to twice the Nyquist bandwidth $B_N$) for a smooth spectrum and fast-decaying tails.
+The pulses below are centered at $t=0$ and sampled at $t_0=0$, so that $v[n]=v(nT)$;
+delaying a pulse by $t_0$ and sampling at $nT+t_0$ gives the same samples $v[n]$.
 
 \begin{definition}[Raised-Cosine Pulse]
     \label{def:raised-cosine}
@@ -264,9 +278,9 @@ For $\beta=1$ the bandwidth doubles to $W=\frac{1}{T}$. Equivalently, for a chan
 
 \begin{remark}[Raised-Cosine Timing Robustness]
     \label{rem:rc-timing}
-    In contrast to the sinc pulse (\Cref{rem:timing-sensitivity}), the raised cosine with $\beta>0$ is robust to a timing offset $\tau=\epsilon T$.
+    In contrast to the sinc pulse (\Cref{rem:timing-sensitivity}), the raised cosine with $\beta>0$ is robust to a timing error, i.e., sampling at $t_0=\epsilon T$ instead of $t_0=0$.
     Its tails decay as $1/|t|^3$ (the sinc factor contributes $1/|t|$ and the second factor $1/t^2$), while those of $\sinc(t/T)$ decay only as $1/|t|$.
-    Hence $\sum_k|v(kT+\tau)|$ converges, so the worst-case ISI is bounded even over infinitely many symbols,
+    Hence $\sum_k|v(kT+\epsilon T)|$ converges, so the worst-case ISI is bounded even over infinitely many symbols,
     and since $v(kT)=0$ for $k\neq0$, it tends to zero as $\epsilon\to0$.
     Larger $\beta$ shrinks the tails (their constant is proportional to $1/\beta^2$), giving more robustness at the cost of more bandwidth.
 \end{remark}

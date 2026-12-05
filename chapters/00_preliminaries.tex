@@ -183,6 +183,35 @@
     i.e., $x=\lambda y$ almost surely.
 \end{proof}
 
+The same argument applies to integrals of complex-valued functions, with almost everywhere (a.e.) meaning except on a set of zero length.
+
+\begin{theorem}[Cauchy--Schwarz Inequality for Integrals]
+    \label{thm:cauchy-schwarz-integral}
+    Let $f,g:\mathbb{R}\to\mathbb{C}$ with $\int_{-\infty}^{\infty}|f(t)|^2\,dt<\infty$ and $\int_{-\infty}^{\infty}|g(t)|^2\,dt<\infty$.
+    Then $\int_{-\infty}^{\infty}f(t)\,g(t)\,dt$ exists and is finite, and:
+    \[
+        \bigg|\int_{-\infty}^{\infty}f(t)\,g(t)\,dt\bigg|^2\leq\int_{-\infty}^{\infty}|f(t)|^2\,dt\cdot\int_{-\infty}^{\infty}|g(t)|^2\,dt
+    \]
+    Equality holds if and only if $g=0$ a.e. or $f=\lambda g^*$ a.e. for some constant $\lambda\in\mathbb{C}$.
+\end{theorem}
+
+\begin{proof}
+    Write $A\triangleq\int|f|^2$, $B\triangleq\int|g|^2$ and $I\triangleq\int fg$.
+    Since $|fg|\leq\frac{1}{2}(|f|^2+|g|^2)$, we have $\int|fg|\leq\frac{1}{2}(A+B)<\infty$, so $I$ exists and is finite.
+
+    If $B=0$, then $g=0$ a.e., so $I=0$ and both sides vanish.
+    Otherwise $B>0$, and for every $\lambda\in\mathbb{C}$, expanding $|f-\lambda g^*|^2=(f-\lambda g^*)(f^*-\lambda^* g)$:
+    \[
+        0\leq\int_{-\infty}^{\infty}\big|f(t)-\lambda g^*(t)\big|^2\,dt=A-2\,\mathrm{Re}\big(\lambda^* I\big)+|\lambda|^2 B
+    \]
+    Choosing $\lambda=I/B$ gives:
+    \[
+        0\leq A-\frac{|I|^2}{B}
+    \]
+    which is the claimed inequality. Equality holds if and only if $\int|f-\lambda g^*|^2=0$ for this $\lambda$,
+    i.e., $f=\lambda g^*$ a.e.
+\end{proof}
+
 \begin{theorem}[Jensen's Inequality]
     \label{thm:jensen}
     Let $\varphi:I\to\mathbb{R}$ be a convex function (\Cref{def:convex}) on an interval $I\subseteq\mathbb{R}$, and let $x$ be a random variable

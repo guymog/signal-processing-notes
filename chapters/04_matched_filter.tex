@@ -1,7 +1,7 @@
 \chapter{Matched Filtering}
 \label{ch:matched-filter}
 
-In practice, the received signal is also corrupted by additive noise, so even without ISI the samples $y[n]$ are not exact copies of the transmitted symbols.
+In practice, the received signal is also corrupted by additive noise, so even without ISI the the samples of the received signal are not exact copies of the transmitted symbols.
 The \textbf{\emph{matched filter}} is the receive filter that maximizes the signal-to-noise ratio (SNR) at the sampling instants,
 making each symbol as easy as possible to detect.
 Combined with the zero-ISI pulses of \Cref{ch:isi}, it leads to the root-raised-cosine pulses used in practice.
@@ -18,39 +18,234 @@ The noise $w(t)$ is a zero-mean \textbf{\emph{white noise}} process, independent
 \[
     S_w(f)=\frac{N_0}{2}\quad\forall f,\qquad\text{equivalently}\qquad R_w(\tau)=\frac{N_0}{2}\,\delta(\tau)
 \]
-Gaussianity of $w(t)$ is not needed for the SNR analysis below; it will be assumed later, when computing error probabilities.
-All signals are real-valued unless stated otherwise; conjugates are kept so that the results carry over to complex baseband signals.
-
 At the receiver, $r(t)$ passes through the receive filter $h(t)$. Define the overall pulse and the filtered noise by:
 \[
-    v(t)\triangleq p(t)*h(t),\qquad v[n]\triangleq v(nT)
-\]
-\[
-    z(t)\triangleq w(t)*h(t),\qquad z[n]\triangleq z(nT)
+    v(t)\triangleq p(t)*h(t),\qquad z(t)\triangleq w(t)*h(t)
 \]
 Then:
 \[
     y(t) = \sum_{m} x[m]\cdot v(t-mT) + z(t)
 \]
-And at the sampling instants:
-\[
-    y[n] = \underbrace{v[0]\cdot x[n]}_{\text{desired}}+\underbrace{\sum_{m\neq n}x[m]\cdot v[n-m]}_{\text{ISI}}+\underbrace{z[n]}_{\text{noise}}
-\]
-Thus the ISI and the noise are two separate impairments: \Cref{ch:isi} dealt with the former, and this chapter deals with the latter.
-
 Since $z(t)$ is the output of an LTI filter driven by white noise, it is a zero-mean WSS process (\Cref{ch:psd}) with:
 \[
-    S_z(f)=\frac{N_0}{2}\,|H(f)|^2,\qquad \sigma_z^2\triangleq\E\big[|z[n]|^2\big]=\frac{N_0}{2}\int_{-\infty}^{\infty}|h(t)|^2\,dt
+    S_z(f)=\frac{N_0}{2}\,|H(f)|^2,\qquad \sigma_z^2\triangleq\E\big[|z(t)|^2\big]=\frac{N_0}{2}\int_{-\infty}^{\infty}|h(t)|^2\,dt
 \]
 where the last equality follows from Parseval's theorem.
+The receiver samples $y(t)$ at the instants $t=nT+t_0$:
+\[
+    y(nT+t_0) = \underbrace{v(t_0)\cdot x[n]}_{\text{desired}}+\underbrace{\sum_{k\neq0}v(kT+t_0)\cdot x[n-k]}_{\text{ISI}}+\underbrace{z(nT+t_0)}_{\text{noise}}
+\]
+Thus the ISI and the noise are two separate impairments: \Cref{ch:isi} dealt with the former, and this chapter deals with the latter.
+As in \Cref{sec:isi-model}, define $y[n]\triangleq y(nT+t_0)$, $v[n]\triangleq v(nT+t_0)$ and $z[n]\triangleq z(nT+t_0)$.
+The ISI is zero if and only if $v[n]=v[0]\cdot\delta[n]$ (\Cref{rem:nyquist-offset}).
 
+\section{SNR and SINR}
+\label{sec:snr-sinr}
+
+Assume the symbols $\{x[m]\}$ are zero-mean and uncorrelated (i.e., white) with power $\sigma_x^2$:
+\[
+    \E\big[x[m]\,x^*[m']\big]=\sigma_x^2\,\delta[m-m']
+\]
+and independent of the noise $z(t)$.
+Then the three terms are uncorrelated, and their powers are $\sigma_x^2|v[0]|^2$, $\sigma_x^2\sum_{k\neq0}|v[k]|^2$ and $\sigma_z^2$, respectively.
+
+\begin{definition}[SNR and SINR]
+    \label{def:snr}
+    The \textbf{\emph{signal-to-noise ratio}} (SNR) and the \textbf{\emph{signal-to-interference-plus-noise ratio}} (SINR) at the sampling instant $t_0$ are:
+    \[
+        \text{SNR}(t_0)\triangleq\frac{\sigma_x^2\,|v[0]|^2}{\sigma_z^2}
+        \qquad
+        \text{SINR}(t_0)\triangleq\frac{\sigma_x^2\,|v[0]|^2}{\sigma_z^2+\sigma_x^2\sum_{k\neq0}|v[k]|^2}
+    \]
+\end{definition}
+
+\begin{remark}
+    \label{rem:sinr-snr}
+    The SNR ignores the ISI term, so it describes detection performance only when the ISI is zero or negligible.
+    Always $\text{SINR}(t_0)\leq\text{SNR}(t_0)$, with equality if and only if $v[k]=0$ for all $k\neq0$,
+    i.e., when the samples are free of ISI.
+\end{remark}
 
 \section{The Matched Filter}
 \label{sec:matched-filter}
 
-% TODO: SNR maximization via Cauchy--Schwarz, h(t) = p^*(T-t)
+\begin{definition}[Matched Filter]
+\label{def:matched-filter}
+For a given pulse $p(t)$ and a sampling instant $t_0$, the \textbf{\emph{matched filter}} is the receive filter $h(t) = p^*(t_0-t)$.
+\end{definition}
+
+\begin{proposition}[Matched Filter Properties]
+\label{prop:matched-filter}
+The filter $h(t) = p^*(t_0-t)$ has the following properties:
+\begin{enumerate}
+    \item The filter's Fourier transform is:
+    \[
+        H(f) = P^*(f)\cdot e^{-j2\pi f t_0}
+    \]
+    \item For the input signal $p(t)$, the filter's output is the autocorrelation of $p(t)$:
+    \[
+        R_p(\tau)\triangleq\int_{-\infty}^{\infty}p^*(t)\,p(t+\tau)\,dt
+    \]
+    delayed by $t_0$:
+    \[
+        v(t) = R_p(t-t_0)
+    \]
+    and its Fourier transform is:
+     \[
+        V(f) = |P(f)|^2\cdot e^{-j2\pi f t_0}
+     \]
+     \item For any pulse $p(t)$, the matched filter gives zero ISI at the sampling instants $t=t_0+nT$ if and only if:
+     \[
+        \sum_{k=-\infty}^{\infty} \Big|P\Big(f-\frac{k}{T}\Big)\Big|^2 = R_p(0)\cdot T
+     \]
+     i.e., if and only if $|P(f)|^2$ satisfies the Nyquist ISI criterion.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+    \item Using $\tau=t_0-t \Rightarrow t=t_0-\tau$:
+    \begin{align*}
+        H(f) &= \int_{-\infty}^{\infty} p^*(t_0-t) e^{-j2\pi f t}\,dt = \int_{-\infty}^{\infty} p^*(\tau) e^{-j2\pi f (t_0-\tau)}\,d\tau \\
+        &= e^{-j2\pi f t_0} \int_{-\infty}^{\infty} p^*(\tau) e^{j2\pi f \tau}\,d\tau = e^{-j2\pi f t_0}\cdot\Big(\int_{-\infty}^{\infty} p(\tau) e^{-j2\pi f \tau}\,d\tau\Big)^* \\
+        &= P^*(f)\cdot e^{-j2\pi f t_0}
+    \end{align*}
+    \item Using $t_0-(t-\tau) = \tau-(t-t_0)$:
+    \begin{align*}
+        v(t) &= \int_{-\infty}^{\infty}p(\tau)\,p^*\big(t_0-(t-\tau)\big)\,d\tau = \int_{-\infty}^{\infty}p(\tau)\,p^*\big(\tau-(t-t_0)\big)\,d\tau \\
+        &= R_p(t-t_0)
+    \end{align*}
+    and since $v(t)=p(t)*h(t)$, its Fourier transform is $V(f)=P(f)\cdot H(f) = |P(f)|^2\cdot e^{-j2\pi f t_0}$.
+    \item From item 2, $v(t)=R_p(t-t_0)$ and $\mathcal{F}\{R_p(t)\}(f) = |P(f)|^2$. Thus, the ISI is zero if and only if $v[n]=v[0]\cdot\delta[n]$, i.e., $R_p(nT)=R_p(0)\cdot\delta[n]$.
+    This is the Nyquist ISI criterion for $R_p(t)$, which by \Cref{thm:nyquist-isi} is equivalent to the frequency-domain condition.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Finite Pulse Nyquist Spectrum]
+    \label{prop:finite-pulse-nyquist}
+    If $p(t)$ is a bounded pulse supported in $[0,T]$, then its spectrum $P(f)$ satisfies:
+    \[
+        \sum_{k=-\infty}^{\infty} \Big|P\Big(f-\frac{k}{T}\Big)\Big|^2 = R_p(0)\cdot T
+    \]
+    i.e., $R_p(t)=\mathcal{F}^{-1}\{|P(f)|^2\}$ satisfies the Nyquist ISI criterion, \textbf{so the matched-filtered pulse is free of ISI}.
+\end{proposition}
+
+\begin{proof}
+    Since $p^*(t)\,p(t+\tau)=0$ unless both $t,t+\tau\in[0,T]$, the autocorrelation $R_p(\tau)$ is 0 for $|\tau|>T$,
+    and also for $\tau=\pm T$, where the integrand is nonzero at most at a single point.
+    Thus, $R_p(kT)=R_p(0)\cdot\delta[k]$, and the claim follows from item 3 of \Cref{prop:matched-filter}.
+\end{proof}
+
+\begin{theorem}[SNR Maximization]
+\label{thm:mf-snr}
+Assume unit-power symbols, $\sigma_x^2=1$.
+For any receive filter $h(t)\neq0$ and any sampling instant $t_0$, the SNR at $t=t_0$ (\Cref{def:snr}) satisfies:
+\[
+    \text{SNR}(t_0) = \frac{|v[0]|^2}{\sigma_z^2} = \frac{\big|\int_{-\infty}^{\infty}h(t)\,p(t_0-t)\,dt\big|^2}{\frac{N_0}{2}\int_{-\infty}^{\infty}|h(t)|^2\,dt}\leq\frac{2}{N_0}\int_{-\infty}^{\infty}|p(t)|^2\,dt=\frac{2E_p}{N_0}
+\]
+where $E_p\triangleq R_p(0)$ is the energy of the pulse $p(t)$.
+Equality holds if and only if $h(t)=c\cdot p^*(t_0-t)$ for some constant $c\neq0$, i.e., the matched filter (up to scaling) maximizes the SNR.
+\end{theorem}
+
+\begin{proof}
+    This follows from the Cauchy--Schwarz inequality for integrals (\Cref{thm:cauchy-schwarz-integral}) with $f(t)=h(t)$ and $g(t)=p(t_0-t)$:
+    \[
+        \text{SNR}(t_0)\leq\frac{\int_{-\infty}^{\infty}|h(t)|^2\,dt\cdot\int_{-\infty}^{\infty}|p(t_0-t)|^2\,dt}{\frac{N_0}{2}\int_{-\infty}^{\infty}|h(t)|^2\,dt} = \frac{2}{N_0}\int_{-\infty}^{\infty}|p(t)|^2\,dt = \frac{2E_p}{N_0}
+    \]
+    with equality if and only if $h(t)=c\cdot p^*(t_0-t)$ for some constant $c\neq0$.
+\end{proof}
+
+\begin{remark}[Choice of the Sampling Instant]
+    \label{rem:mf-t0}
+    The sampling instant $t_0$ only delays the matched filter and the peak of $v(t)$, at which $v(t_0)=R_p(0)=E_p$.
+    It is chosen so that the matched filter is causal:
+    \begin{itemize}
+        \item If $p(t)$ is supported in $[0,T]$, then $p^*(T-t)$ is also supported in $[0,T]$,
+        so $t_0=T$ is the smallest choice that gives a causal filter, i.e., the end of the pulse, once it has been fully received.
+        \item If $p(t)$ has infinite support (e.g., the root-raised-cosine pulse of \Cref{def:rrc}), no finite $t_0$ gives a causal filter.
+        In practice, the pulse is truncated to a few symbol periods and $t_0$ is set to the truncation length.
+    \end{itemize}
+    In both cases, $t_0$ is typically a whole number of symbol periods, $t_0=n_0T$, so that the sampling instants stay on the grid $nT$
+    and each symbol $x[n]$ is detected $n_0$ samples later, from $y[n]=y((n+n_0)T)$, with desired term $v[0]\cdot x[n]=E_p\cdot x[n]$.
+    For bounded pulses supported in $[0,T]$, $n_0=1$, and the ISI is zero (\Cref{prop:finite-pulse-nyquist}).
+\end{remark}
 
 \section{Root-Raised-Cosine Pulses}
 \label{sec:rrc}
 
-% TODO: splitting the raised cosine between transmitter and receiver (zero ISI + matched filtering)
+The matched filter maximizes the SNR, but it does not by itself ensure zero ISI, so its SINR may be strictly smaller than its SNR.
+With $h(t)=p^*(t_0-t)$, the overall pulse is the delayed autocorrelation $v(t)=R_p(t-t_0)$, and its samples $v[k]=R_p(kT)$, $k\neq0$, are generally nonzero.
+Bounded pulses supported in $[0,T]$ are an exception (\Cref{prop:finite-pulse-nyquist}): with $t_0=T$, the ISI is zero.
+However, \textbf{such pulses occupy a wide bandwidth} (e.g., the rectangular pulse has a $\sinc$ spectrum with first null at $1/T$ and slowly decaying sidelobes at a rate of $1/f$).
+To approach the Nyquist bandwidth $\frac{1}{2T}$ (\Cref{cor:nyquist-bandwidth}), the pulse must span many symbol periods, so consecutive pulses overlap,
+and $p(t)$ must be designed such that \textbf{its autocorrelation $R_p(t)$ satisfies the Nyquist ISI criterion} (item 3 of \Cref{prop:matched-filter}).
+
+The solution is to set the autocorrelation $R_p(t)$ to be a \textbf{raised-cosine pulse} (\Cref{def:raised-cosine}), 
+which satisfies the Nyquist ISI criterion and has a bandwidth that can be made arbitrarily close to $\frac{1}{2T}$ by choosing a small roll-off factor $\beta$.
+For this choice, the pulse $p(t)$ is called a \textbf{root-raised-cosine pulse} (\Cref{def:rrc}), and it is the standard pulse used in practice.
+Denoting the raised-cosine pulse of \Cref{def:raised-cosine} and its spectrum by $v_{\mathrm{RC}}(t)$ and $V_{\mathrm{RC}}(f)$,
+its name stems from the fact that its Fourier transform is the square root of the raised-cosine spectrum:
+\[
+    R_p(t) = v_{\mathrm{RC}}(t) \iff |P(f)|^2 = V_{\mathrm{RC}}(f) \iff P(f) = \sqrt{V_{\mathrm{RC}}(f)}\cdot e^{j\phi(f)}
+\]
+The square root exists since $V_{\mathrm{RC}}(f)\geq0$. This is not automatic: the Fourier transform of an autocorrelation is $|P(f)|^2\geq0$,
+so a pulse can be split this way if and only if its spectrum is nonnegative.
+The arbitrary phase $\phi(f)$ does not affect the autocorrelation, so it is usually set to zero.
+Since $V_{\mathrm{RC}}(f)$ is real and even, this gives a real and even (hence noncausal) $p(t)$, which is truncated and delayed in practice (\Cref{rem:mf-t0}).
+
+\begin{definition}[Root-Raised-Cosine Pulse]
+    \label{def:rrc}
+    For a roll-off factor $\beta\in(0,1]$, the root-raised-cosine pulse is defined in the frequency domain by $P(f)=\sqrt{V_{\mathrm{RC}}(f)}$, i.e.,
+    using $\frac{1}{2}(1+\cos x)=\cos^2\frac{x}{2}$:
+    \[
+        P(f)=
+        \begin{cases}
+            \sqrt{T}, & |f|\leq\frac{1-\beta}{2T} \\
+            \sqrt{T}\cos\Big(\frac{\pi T}{2\beta}\Big(|f|-\frac{1-\beta}{2T}\Big)\Big), & \frac{1-\beta}{2T}<|f|\leq\frac{1+\beta}{2T} \\
+            0, & \text{otherwise}
+        \end{cases}
+    \]
+    and, equivalently, in the time domain by:
+    \[
+        p(t)=\frac{1}{\sqrt{T}}\cdot\frac{\sin\big(\pi(1-\beta)\frac{t}{T}\big)+4\beta\frac{t}{T}\cos\big(\pi(1+\beta)\frac{t}{T}\big)}{\pi\frac{t}{T}\Big(1-\big(4\beta\frac{t}{T}\big)^2\Big)}
+    \]
+    The removable singularities at $t=0$ and $t=\pm\frac{T}{4\beta}$ are filled in by continuity, so that:
+    \[
+        p(0)=\frac{1}{\sqrt{T}}\Big(1-\beta+\frac{4\beta}{\pi}\Big)
+    \]
+    \[
+        p\Big(\pm\frac{T}{4\beta}\Big)=\frac{\beta}{\sqrt{2T}}\Big[\Big(1+\frac{2}{\pi}\Big)\sin\Big(\frac{\pi}{4\beta}\Big)+\Big(1-\frac{2}{\pi}\Big)\cos\Big(\frac{\pi}{4\beta}\Big)\Big]
+    \]
+    The pulse has unit energy, $E_p=R_p(0)=v_{\mathrm{RC}}(0)=1$, and in the limit $\beta\to0$ it becomes $p(t)=\frac{1}{\sqrt{T}}\sinc\big(\frac{t}{T}\big)$.
+\end{definition}
+
+\begin{remark}[RRC Tail Decay]
+    \label{rem:rrc-tails}
+    At the outer band edge $|f|=\frac{1+\beta}{2T}$, $P(f)$ reaches zero with a nonzero slope, so its first derivative is discontinuous there.
+    By the rule of \Cref{rem:trapezoid} ($m=1$), the tails of $p(t)$ decay only as $1/t^2$, slower than the $1/|t|^3$ of the raised cosine (\Cref{rem:rc-timing}).
+    Hence the RRC filters at the transmitter and the receiver must be truncated to a relatively long span,
+    while their cascade $v_{\mathrm{RC}}(t-t_0)$ regains the faster $1/|t|^3$ decay.
+    After truncation, the cascade is no longer exactly $v_{\mathrm{RC}}(t-t_0)$, so a small residual ISI remains and the SINR falls slightly below $\frac{2E_p}{N_0}$ (\Cref{cor:rrc-optimal});
+    longer filters reduce the residual ISI at the cost of more delay and computation.
+\end{remark}
+
+Note that \textbf{the RRC pulse $p(t)$ itself is \emph{not} a Nyquist pulse}: in the roll-off region, two copies of $P(f)=\sqrt{V_{\mathrm{RC}}(f)}$ overlap,
+and since $\sqrt{a}+\sqrt{T-a}>\sqrt{T}$ for $0<a<T$, their sum is not constant.
+Only the cascade $p(t)*h(t)$, whose spectrum is $V_{\mathrm{RC}}(f)\cdot e^{-j2\pi ft_0}$, is free of ISI.
+
+\begin{corollary}[Optimality of RRC with Matched Filtering]
+    \label{cor:rrc-optimal}
+    Assume unit-power symbols, $\sigma_x^2=1$. Let $p(t)$ be a root-raised-cosine pulse and $h(t)=p^*(t_0-t)$ its matched filter.
+    Then $v(t)=v_{\mathrm{RC}}(t-t_0)$, the ISI is zero, and:
+    \[
+        \text{SINR}(t_0)=\text{SNR}(t_0)=\frac{2E_p}{N_0}=\frac{2}{N_0}
+    \]
+    This is the maximal SINR over all receive filters, since $\text{SINR}(t_0)\leq\text{SNR}(t_0)\leq\frac{2E_p}{N_0}$ always holds
+    (\Cref{rem:sinr-snr} and \Cref{thm:mf-snr}), i.e., the ISI and the noise are both handled optimally at the same time.
+\end{corollary}
+
+\begin{proof}
+    By item 2 of \Cref{prop:matched-filter}, $v(t)=R_p(t-t_0)=v_{\mathrm{RC}}(t-t_0)$, so $v[n]=v_{\mathrm{RC}}(nT)=\delta[n]$ (\Cref{prop:raised-cosine-isi}),
+    and the ISI is zero. Hence $\text{SINR}(t_0)=\text{SNR}(t_0)$ (\Cref{rem:sinr-snr}), which equals $\frac{2E_p}{N_0}$ by \Cref{thm:mf-snr},
+    and $E_p=1$ by \Cref{def:rrc}.
+\end{proof}
