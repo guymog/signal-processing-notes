@@ -1,10 +1,10 @@
 \chapter{Matched Filtering}
 \label{ch:matched-filter}
 
-In practice, the received signal is also corrupted by additive noise, so even without ISI the the samples of the received signal are not exact copies of the transmitted symbols.
+In practice, the received signal is also corrupted by additive noise, so even without ISI the samples of the received signal are not exact copies of the transmitted symbols.
 The \textbf{\emph{matched filter}} is the receive filter that maximizes the signal-to-noise ratio (SNR) at the sampling instants,
 making each symbol as easy as possible to detect.
-Combined with the zero-ISI pulses of \Cref{ch:isi}, it leads to the root-raised-cosine pulses used in practice.
+Combined with the zero-ISI pulses of \Cref{ch:isi}, it leads to the root-raised-cosine pulses, and to their digital implementation which is used in practice.
 
 \section{System Model}
 \label{sec:mf-model}
@@ -103,6 +103,7 @@ The filter $h(t) = p^*(t_0-t)$ has the following properties:
 \end{proposition}
 
 \begin{proof}
+\leavevmode
 \begin{enumerate}
     \item Using $\tau=t_0-t \Rightarrow t=t_0-\tau$:
     \begin{align*}
@@ -249,3 +250,89 @@ Only the cascade $p(t)*h(t)$, whose spectrum is $V_{\mathrm{RC}}(f)\cdot e^{-j2\
     and the ISI is zero. Hence $\text{SINR}(t_0)=\text{SNR}(t_0)$ (\Cref{rem:sinr-snr}), which equals $\frac{2E_p}{N_0}$ by \Cref{thm:mf-snr},
     and $E_p=1$ by \Cref{def:rrc}.
 \end{proof}
+
+\section{Digital Root-Raised-Cosine Pulses}
+\label{sec:digital-rrc}
+In practice, the RRC pulse is implemented digitally, as a discrete-time filter with impulse response $p[n]=\sqrt{T}\cdot p(nT_s)$, where $T_s$ is the sampling period and $T$ is the symbol period.
+Since the RRC pulse is not time-limited, the digital filter must be truncated, and its length (the truncation span) is chosen to balance performance and complexity (\Cref{rem:rrc-tails}).
+Let $L$ denote the number of \textbf{samples per symbol (SPS)}, i.e., $L = T/T_s$.
+
+\begin{proposition}[Minimum SPS for Digital RRC]
+    \label{prop:min-sps}
+    For any roll-off factor $\beta\in(0,1]$, the minimum integer SPS which prevents aliasing in the digital RRC filter is 2.
+\end{proposition}
+
+\begin{proof}
+    The single-sided bandwidth of the continuous RRC filter is $W=\frac{1+\beta}{2T}$, so the Nyquist sampling theorem requires $f_s = 1/T_s \geq 2W = \frac{1+\beta}{T}$, i.e., that $L \geq 1+\beta$.
+    Since $\beta\in(0,1]$, the minimum integer SPS $L$ which prevents aliasing is $\lceil 1+\beta \rceil = 2$.
+\end{proof}
+
+Since the continuous RRC impulse response is a function of the normalized continuous time $t/T$,
+the digital RRC impulse response is a function of the normalized digital time $n/L$, where $n$ is the sample index:
+\[
+    t = nT_s = \frac{nT}{L} \implies \frac{t}{T} = \frac{n}{L}
+\]
+Similarly, the frequency domain representation of the continuous RRC filter is a function of the normalized frequency $fT$, where $f$ is the frequency in Hz.
+The DTFT frequency axis is normalized by the sampling frequency $f_s = 1/T_s$, so the digital frequency (in cycles per sample) is $\nu\triangleq f/f_s$, and:
+\[
+    fT = \frac{f}{f_s}\cdot f_sT = \nu L
+\]
+In particular, the band edges $f=\frac{1\pm\beta}{2T}$ are mapped to $\nu=\frac{1\pm\beta}{2L}$.
+
+\begin{definition}[Digital RRC Pulse]
+    \label{def:digital-rrc}
+    For a roll-off factor $\beta\in(0,1]$, symbol period $T$ and sample period $T_s=T/L$ (where $L$ is the SPS), the digital root-raised-cosine pulse is defined in the time domain as the sampled version of the continuous-time RRC pulse $p(t)$, scaled by $\sqrt{T}$:
+    \[
+        p[n]\triangleq\sqrt{T}\cdot p(nT_s) = 
+        \begin{cases}
+            1-\beta+\frac{4\beta}{\pi}, & n=0 \\
+            \frac{\beta}{\sqrt{2}}\Big[\Big(1+\frac{2}{\pi}\Big)\sin\Big(\frac{\pi}{4\beta}\Big)+\Big(1-\frac{2}{\pi}\Big)\cos\Big(\frac{\pi}{4\beta}\Big)\Big], & |n| = \frac{L}{4\beta} \\
+            \frac{\sin\big(\pi(1-\beta)\frac{n}{L}\big)+4\beta\frac{n}{L}\cos\big(\pi(1+\beta)\frac{n}{L}\big)}{\pi\frac{n}{L}\Big(1-\big(4\beta\frac{n}{L}\big)^2\Big)}, & \text{otherwise}
+        \end{cases}
+    \]
+    Note that the singular case $|n| = \frac{L}{4\beta}$ occurs only if $\frac{L}{4\beta}$ is an integer, which is common in practice (e.g., $\beta=0.25$ with $L=4$ or $L=8$, or $\beta=0.5$ with $L=2$).
+    If $L\geq 1+\beta$, there is no aliasing (\Cref{prop:min-sps}), so the filter's DTFT is a scaled version of the continuous-time RRC spectrum $P(f)$, i.e., for $|\nu|\leq\frac{1}{2}$ cycles/sample:
+    \[
+        P(e^{j2\pi\nu})= \frac{\sqrt{T}}{T_s}P(\nu f_s) =
+        \begin{cases}
+            L, & |\nu|\leq\frac{1-\beta}{2L} \\
+            L\cdot\cos\Big(\frac{\pi L}{2\beta}\Big(|\nu|-\frac{1-\beta}{2L}\Big)\Big), & \frac{1-\beta}{2L}<|\nu|\leq\frac{1+\beta}{2L} \\
+            0, & \text{otherwise}
+        \end{cases}
+    \]
+\end{definition}
+
+\begin{remark}[Digital RRC Energy and DC Gain]
+    \label{rem:digital-rrc-energy}
+    Since there is no aliasing, by Parseval's theorem the digital RRC pulse has energy $\sum_{n=-\infty}^{\infty}|p[n]|^2 = \frac{1}{T_s}\int_{-\infty}^{\infty}|\sqrt{T}\cdot p(t)|^2\,dt = \frac{T}{T_s}E_p = L$ (as $E_p=1$ by \Cref{def:rrc}).
+    The DC gain of the digital RRC filter is $P(e^{j0}) = \frac{\sqrt{T}}{T_s}P(0) = \frac{\sqrt{T}}{T_s}\cdot\sqrt{T} = L$. In contrast, the continuous-time RRC pulse has unit energy and DC gain $P(0)=\sqrt{T}$.
+\end{remark}
+
+\begin{proposition}[Digital RRC Zero ISI]
+    \label{prop:digital-rrc-isi}
+    Let $p[n]$ be a digital RRC pulse (\Cref{def:digital-rrc}) with integer SPS $L\geq 2$, and let the receive filter be its digital matched filter $h[n]=p^*[-n]=p[n]$ (the samples of \Cref{def:matched-filter} with $t_0=0$, scaled by $\sqrt{T}$).
+    Then the cascade is the autocorrelation of $p[n]$, and it is a sampled raised cosine:
+    \[
+        v[n]=p[n]*h[n]=R_p[n]\triangleq\sum_{k=-\infty}^{\infty}p^*[k]\,p[k+n] = L\cdot v_{\mathrm{RC}}(nT_s)
+    \]
+    In particular, $R_p[nL]=L\cdot\delta[n]$, i.e., $R_p[n]$ is an $L$-th band filter, and downsampling at $n_0=0$ is free of ISI (\Cref{thm:digital-nyquist}).
+\end{proposition}
+
+\begin{proof}
+    The digital filters $p[n]$ and $h[n]$ are the samples of $\sqrt{T}\cdot p(t)$ and its matched filter $\sqrt{T}\cdot p^*(-t)$,
+    whose cascade is $T\cdot R_p(t)=T\cdot v_{\mathrm{RC}}(t)$ (\Cref{sec:rrc}).
+    Since $L\geq 2\geq1+\beta$, both have single-sided bandwidth $\frac{1+\beta}{2T}\leq\frac{f_s}{2}=\frac{L}{2T}$ (\Cref{prop:min-sps}), so by \Cref{prop:sampled-cascade}:
+    \[
+        p[n]*h[n]=\frac{1}{T_s}\cdot T\cdot v_{\mathrm{RC}}(nT_s)=L\cdot v_{\mathrm{RC}}(nT_s)
+    \]
+    The raised cosine is free of ISI at $t_0=0$ with $v_{\mathrm{RC}}(0)=1$ (\Cref{prop:raised-cosine-isi}),
+    so by \Cref{cor:sampled-cascade-nyquist} with $n_0=0$, the cascade satisfies the digital Nyquist ISI criterion with $v_\downarrow[0]=L\cdot v_{\mathrm{RC}}(0)=L$.
+\end{proof}
+
+\begin{remark}[Truncation and Delay]
+    \label{rem:digital-rrc-truncation}
+    The peak $R_p[0]=L$ equals the energy of $p[n]$ (\Cref{rem:digital-rrc-energy}), as expected for an autocorrelation.
+    In practice, $p[n]$ is truncated to $N=2DL+1$ taps, spanning $D$ symbols on each side of its peak, and delayed by $DL$ samples to make it causal.
+    The matched filter is delayed in the same way, so the cascade peaks at $n_0=2DL$, and since $n_0$ is a multiple of $L$, downsampling at $n_0$ keeps the zero-ISI samples.
+    Due to truncation, however, the cascade is only approximately a sampled raised cosine, so a small residual ISI remains, which decreases as $D$ grows (\Cref{rem:rrc-tails}).
+\end{remark}

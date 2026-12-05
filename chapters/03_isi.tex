@@ -50,7 +50,7 @@ Defining the discrete-time signals $y[n]\triangleq y(nT+t_0)$ and $v[n]\triangle
 
 \begin{theorem}[Nyquist ISI Criterion]
     \label{thm:nyquist-isi}
-    Assume $t_0=0$. The samples are free of ISI, i.e., $y(nT)=v(0)\cdot x[n]$ with $v(0)\neq0$ for every symbol sequence $\{x[n]\}$, \textbf{if and only if}:
+    Assume $t_0=0$. The samples are free of ISI, i.e., $y(nT)=v(0)\cdot x[n]$ with $v(0)\neq0$ for every symbol sequence $\{x[m]\}$, \textbf{if and only if}:
     \[
         v(nT)=v(0)\cdot\delta[n],\qquad v(0)\neq0
     \]
@@ -149,22 +149,22 @@ Defining the discrete-time signals $y[n]\triangleq y(nT+t_0)$ and $v[n]\triangle
 
 \begin{remark}[ISI vs. Sampling Theorem]
     \label{rem:nyquist-vs-sampling}
-    With sampling rate $f_s=\frac{1}{T}$ and single-sided bandwidth $W$, the Nyquist ISI criterion and the sampling theorem point in opposite directions:
+    With sampling at the symbol rate $\frac{1}{T}$ and single-sided bandwidth $W$, the Nyquist ISI criterion and the sampling theorem point in opposite directions:
     \[
-        \text{zero ISI:}\quad f_s\leq 2W \qquad\qquad \text{no aliasing:}\quad f_s\geq 2W
+        \text{zero ISI:}\quad \frac{1}{T}\leq 2W \qquad\qquad \text{no aliasing:}\quad \frac{1}{T}\geq 2W
     \]
     There is no contradiction, since the two conditions protect different things.
     \begin{itemize}
         \item The \textbf{sampling theorem} aims to recover the \emph{entire waveform} from its samples.
-        This requires the spectral copies created by sampling, spaced $f_s$ apart, \emph{not to overlap}.
-        If $f_s>2W$, however, the copies leave gaps between them, so the zero-ISI condition cannot hold (\Cref{cor:nyquist-bandwidth}),
+        This requires the spectral copies created by sampling, spaced $\frac{1}{T}$ apart, \emph{not to overlap}.
+        If $\frac{1}{T}>2W$, however, the copies leave gaps between them, so the zero-ISI condition cannot hold (\Cref{cor:nyquist-bandwidth}),
         and the symbols cannot be read off sample by sample.
         \item The \textbf{Nyquist ISI criterion} aims to recover only the \emph{symbols} $x[m]$, one per sample, and ignores the waveform between the samples.
         This requires the spectral copies to \emph{cover the frequency axis with no gaps}, so that their sum can be a nonzero constant.
-        When $f_s<2W$, the copies must overlap, i.e., aliasing is required. The waveform then cannot be recovered by sinc interpolation,
+        When $\frac{1}{T}<2W$, the copies must overlap, i.e., aliasing is required. The waveform then cannot be recovered by sinc interpolation,
         but it can still be rebuilt from the recovered symbols, as $y(t)=\sum_m\frac{y[m]}{v[0]}\,v(t-mT)$.
     \end{itemize}
-    Both conditions hold only when $W=\frac{f_s}{2}$ and the copies tile the axis exactly, i.e., for the sinc pulse of \Cref{rem:sinc-pulse},
+    Both conditions hold only when $W=\frac{1}{2T}$ and the copies tile the axis exactly, i.e., for the sinc pulse of \Cref{rem:sinc-pulse},
     which is both free of ISI and recoverable from its samples by sinc interpolation.
     Note that the relevant bandwidth is that of the overall pulse $v(t)=p(t)*h(t)$, since the receiver samples $y(t)$.
 \end{remark}
@@ -322,3 +322,166 @@ For $\beta=1$ the bandwidth doubles to $W=\frac{1}{T}$. Equivalently, for a chan
     \end{center}
     This is why the raised cosine, with its smooth roll-off, is the standard choice.
 \end{remark}
+
+\section{Digital ISI}
+\label{sec:digital-isi}
+
+In practice, pulse shaping and filtering are performed digitally, at a sampling rate of $L\in\mathbb{N}$ samples per symbol (SPS), i.e., with sampling period $T_s=T/L$.
+In this section, square brackets index samples at rate $\frac{1}{T_s}$, except for the downsampled sequences (marked $\downarrow$), which are at the symbol rate $\frac{1}{T}$.
+Digital frequencies $\nu$ are in cycles per sample.
+
+\subsection{Digital System Model}
+\label{sec:digital-isi-model}
+
+The symbols are \textbf{upsampled} by $L$, i.e., $L-1$ zeros are inserted between consecutive symbols, and the result is passed through the \textbf{digital pulse shape filter} $p[n]$:
+\[
+    s[n]=p[n] * \sum_{m} x[m]\cdot \delta[n-mL]=\sum_{m} x[m]\cdot p[n-mL]
+\]
+The signal passes through a digital filter $h[n]$, which models the combined effect of the channel and the receive filter.
+Define the overall digital pulse $v[n]\triangleq p[n]*h[n]$, so that the output of the filter is:
+\[
+    y[n]=h[n] * s[n] = \sum_{m} x[m]\cdot v[n-mL]
+\]
+The output is \textbf{downsampled} by $L$ with a sampling offset $n_0\in\mathbb{Z}$, i.e., \textbf{one sample per symbol is kept}, at the indices $nL+n_0$.
+Defining the \textbf{symbol-rate sequences} $y_\downarrow[n]\triangleq y[nL+n_0]$ and $v_\downarrow[n]\triangleq v[nL+n_0]$ gives:
+\begin{align*}
+        y_\downarrow[n] &=  \sum_{m} x[m]\cdot v[(n-m)L+n_0] = \sum_{k} x[n-k]\cdot v[kL+n_0] \\
+        &= \sum_{k} x[n-k]\cdot v_\downarrow[k] = \underbrace{v_\downarrow[0]\cdot x[n]}_{\text{desired}} + \underbrace{\sum_{k\neq0} x[n-k]\cdot v_\downarrow[k]}_{\text{ISI}}
+\end{align*}
+This has exactly the form of \Cref{sec:isi-model}, with $v_\downarrow[n]$ in place of $v[n]$, the symbol period $T$ replaced by $L$ samples, and the offset $t_0$ replaced by $n_0$.
+
+\subsection{Digital Nyquist ISI Criterion}
+\label{sec:digital-nyquist}
+
+\begin{theorem}[Digital Nyquist ISI Criterion]
+    \label{thm:digital-nyquist}
+    The downsampled output is free of ISI, i.e., $y_\downarrow[n]=v_\downarrow[0]\cdot x[n]$ with $v_\downarrow[0]\neq0$ for every symbol sequence $\{x[m]\}$, \textbf{if and only if}:
+    \[
+        v[nL+n_0]=v[n_0]\cdot\delta[n],\qquad v[n_0]\neq0
+    \]
+    Equivalently, in the frequency domain, where $V(e^{j2\pi\nu})$ is the DTFT of $v[n]$:
+    \[
+        \frac{1}{L}\sum_{k=0}^{L-1} V\big(e^{j2\pi(\nu-\frac{k}{L})}\big)\cdot e^{j2\pi(\nu-\frac{k}{L})n_0} = v[n_0]\quad\text{for all }\nu
+    \]
+\end{theorem}
+
+\begin{proof}
+    The time-domain condition is $v_\downarrow[n]=v_\downarrow[0]\cdot\delta[n]$, which is the zero-ISI condition of \Cref{thm:nyquist-isi} for the symbol-rate model above.
+    For the frequency domain, let $u[n]\triangleq v[n+n_0]$, whose DTFT is $U(e^{j2\pi\nu})=V(e^{j2\pi\nu})\cdot e^{j2\pi\nu n_0}$, so that $v_\downarrow[n]=u[nL]$.
+    Hence, $v_\downarrow[n]$ is the downsampled version of $u[n]$ by $L$, and its DTFT, at frequency $\nu'$ in cycles per symbol, is
+    (by the DTFT of a downsampled sequence):
+    % TODO: cite the resampling chapter (\Cref{...}) for the downsampling DTFT once it exists
+    \[
+        V_\downarrow(e^{j2\pi\nu'}) = \frac{1}{L}\sum_{k=0}^{L-1} U\Big(e^{j\frac{2\pi}{L}(\nu'-k)}\Big) = \frac{1}{L}\sum_{k=0}^{L-1} V\Big(e^{j\frac{2\pi}{L}(\nu'-k)}\Big)\cdot e^{j\frac{2\pi}{L}(\nu'-k)n_0}
+    \]
+    The frequency-domain condition is $V_\downarrow(e^{j2\pi\nu'})=v[n_0]$ for all $\nu'$.
+    Substituting $\nu'=L\nu$, so that $\frac{\nu'-k}{L}=\nu-\frac{k}{L}$, gives the expression in the theorem statement.
+    As in the proof of \Cref{thm:nyquist-isi}, due to the uniqueness of the DTFT, this condition holds if and only if $v_\downarrow[n]=v[n_0]\cdot\delta[n]$.
+\end{proof}
+
+\begin{remark}[Notes on \Cref{thm:digital-nyquist}]
+    \label{rem:digital-nyquist-notes}
+    \leavevmode
+    \begin{itemize}
+        \item The infinite sum of \Cref{rem:nyquist-offset} becomes a finite sum of $L$ copies spaced $\frac{1}{L}$ apart, since the DTFT is periodic with period $1$.
+        \item As in \Cref{rem:nyquist-offset}, for a grid-aligned offset $n_0=n_1L$, the phase factor $e^{j2\pi(\nu-\frac{k}{L})n_1L}=e^{j2\pi\nu n_1L}$ does not depend on $k$, and can be moved to the right-hand side.
+        \item A filter that satisfies the criterion with $n_0=0$, i.e., $v[nL]=v[0]\cdot\delta[n]$, is called an \textbf{\emph{$L$-th band filter}} (or Nyquist($L$) filter).
+    \end{itemize}
+\end{remark}
+
+\begin{proposition}
+    \label{prop:digital-nyquist-support}
+    Let $p[n]$ and $h[n]$ be supported in $\{0,\dots,L-1\}$.
+    Then $v[nL+L-1]=v[L-1]\cdot\delta[n]$, i.e., with $n_0=L-1$, $v_\downarrow[n]=v_\downarrow[0]\cdot\delta[n]$.
+    Hence, if $v[L-1]\neq0$, sampling at $n_0=L-1$ gives zero ISI (\Cref{thm:digital-nyquist}).
+\end{proposition}
+
+\begin{proof}
+    The convolution $v[n]=p[n]*h[n]$ is supported in $\{0,\dots,2L-2\}$.
+    The indices $nL+L-1$ are $L-1$ for $n=0$, at least $2L-1$ for $n\geq1$, and at most $-1$ for $n\leq-1$,
+    so only $n=0$ falls inside the support. Hence $v[nL+L-1]=v[L-1]\cdot\delta[n]$.
+\end{proof}
+
+\begin{remark}[Notes on \Cref{prop:digital-nyquist-support}]
+    \Cref{prop:digital-nyquist-support} is the digital counterpart of \Cref{prop:nyquist-support}, with $n_0=L-1$ in place of $t_0=T$.
+    The natural counterpart $n_0=L$ generally gives ISI: the kept samples include both $v[0]$ and $v[L]$, and unlike $v(0)=0$ in the continuous case,
+    the single-point overlap $v[0]=p[0]\cdot h[0]$ is generally nonzero.
+    As in the continuous case, the condition $v[L-1]\neq0$ is guaranteed by the matched filter $h[n]=p^*[L-1-n]$,
+    for which $v[L-1]=\sum_{n=0}^{L-1}|p[n]|^2>0\ \forall p\not\equiv0$.
+\end{remark}
+
+\begin{corollary}[Digital Nyquist Bandwidth]
+    \label{cor:digital-nyquist-bandwidth}
+    If $v[n]$ satisfies \Cref{thm:digital-nyquist} and $V(e^{j2\pi\nu})=0$ for $W_d<|\nu|\leq\frac{1}{2}$, then:
+    \[
+        W_d\geq\frac{1}{2L}
+    \]
+\end{corollary}
+
+\begin{proof}
+    Within one period of length $1$, the $L$ copies $V\big(e^{j2\pi(\nu-\frac{k}{L})}\big)$ are spaced $\frac{1}{L}$ apart.
+    If each is narrower than $\frac{1}{L}$, i.e., $2W_d<\frac{1}{L}$, they leave gaps, and the sum cannot be the nonzero constant $v[n_0]$.
+\end{proof}
+
+\subsection{Sampled Continuous-Time Pulses}
+\label{sec:sampled-pulses}
+
+\begin{proposition}[Sampled Nyquist Pulses]
+    \label{prop:sampled-nyquist}
+    Let $v(t)$ be free of ISI when sampled at $nT+t_0$ (\Cref{rem:nyquist-offset}), and let $L=T/T_s\in\mathbb{N}$ and $t_0=n_0T_s$ for some $n_0\in\mathbb{Z}$.
+    Then the digital pulse $v[n]\triangleq v(nT_s)$ satisfies the digital Nyquist ISI criterion (\Cref{thm:digital-nyquist}) with offset $n_0$.
+\end{proposition}
+
+\begin{proof}
+    $v[nL+n_0]=v(nLT_s+n_0T_s)=v(nT+t_0)$, which equals $v(t_0)\cdot\delta[n]$ with $v(t_0)\neq0$ by assumption.
+\end{proof}
+
+By \Cref{prop:sampled-nyquist}, for any integer $L\geq1$, the sampled raised cosine $v[n]=v(nT/L)$ of \Cref{def:raised-cosine} is an $L$-th band filter.
+Note that \Cref{prop:sampled-nyquist} holds \textbf{even if sampling $v(t)$ causes aliasing}:
+aliasing changes the DTFT of $v[n]$ (it is no longer $\frac{1}{T_s}V(\nu f_s)$, where $f_s=\frac{1}{T_s}$), but not the sample values $v[nL+n_0]=v(nT+t_0)$ themselves,
+which are the only values the criterion involves.
+
+\begin{remark}[Sampling Grid Alignment]
+    \label{rem:grid-alignment}
+    The proof of \Cref{prop:sampled-nyquist} requires the symbol instants $nT+t_0=(nL+n_0)T_s$ to lie on the sampling grid,
+    i.e., $nL+n_0\in\mathbb{Z}$ for all $n$, which holds if and only if $L\in\mathbb{N}$ and $n_0\in\mathbb{Z}$.
+    \begin{itemize}
+        \item If $L\notin\mathbb{N}$, the samples $v(nT+t_0)$ cannot all be obtained by downsampling $v[n]$.
+        \item Since $n_0\in\mathbb{Z}$, the sampling instant $t_0$ can only be adjusted in steps of $T_s=T/L$.
+        A finer timing adjustment requires either increasing $L$ or interpolating between samples.
+    \end{itemize}
+\end{remark}
+
+The situation is different when the overall pulse is \emph{split} between two digital filters, $v[n]=p[n]*h[n]$, each obtained by sampling a continuous-time filter.
+The digital cascade is then guaranteed to be a sampled version of $v(t)=p(t)*h(t)$ if neither filter is aliased.
+
+\begin{proposition}[Sampled Cascades]
+    \label{prop:sampled-cascade}
+    Let $p(t)$ and $h(t)$ have single-sided bandwidth at most $\frac{f_s}{2}$, where $f_s=\frac{1}{T_s}$, and let $v(t)=p(t)*h(t)$.
+    Then the digital filters $p[n]\triangleq p(nT_s)$ and $h[n]\triangleq h(nT_s)$ satisfy:
+    \[
+        p[n]*h[n]=\frac{1}{T_s}\cdot v(nT_s)
+    \]
+\end{proposition}
+
+\begin{proof}
+    Since none of $p(t)$, $h(t)$ and $v(t)$ is aliased, the DTFT of each sampled filter is its Fourier transform scaled by $\frac{1}{T_s}$, i.e., for $|\nu|\leq\frac{1}{2}$:
+    \[
+        P(e^{j2\pi\nu})\cdot H(e^{j2\pi\nu})=\frac{1}{T_s}P(\nu f_s)\cdot\frac{1}{T_s}H(\nu f_s)=\frac{1}{T_s}\cdot\frac{1}{T_s}V(\nu f_s)
+    \]
+    The left-hand side is the DTFT of $p[n]*h[n]$, and the right-hand side is the DTFT of $\frac{1}{T_s}v(nT_s)$.
+\end{proof}
+
+\begin{corollary}[Sampled Nyquist Cascades]
+    \label{cor:sampled-cascade-nyquist}
+    Let $v(t)=p(t)*h(t)$ be free of ISI when sampled at $nT+t_0$ (\Cref{rem:nyquist-offset}).
+    Let $p[n]\triangleq p(nT_s)$ and $h[n]\triangleq h(nT_s)$ with SPS $L=\frac{T}{T_s}\in\mathbb{N}$.
+    If $p(t)$ and $h(t)$ have a single-sided bandwidth of at most $\frac{f_s}{2}$ and $t_0=n_0T_s$ for some $n_0\in\mathbb{Z}$,
+    then the digital cascade $p[n]*h[n]$ satisfies the digital Nyquist ISI criterion (\Cref{thm:digital-nyquist}) with offset $n_0$, and $v_\downarrow[0]=\frac{1}{T_s}v(t_0)$.
+\end{corollary}
+
+\begin{proof}
+    By \Cref{prop:sampled-cascade}, $p[n]*h[n]=\frac{1}{T_s}v(nT_s)$, which satisfies the criterion by \Cref{prop:sampled-nyquist}, since scaling by $\frac{1}{T_s}$ preserves it.
+\end{proof}
+
+If either filter is aliased, the digital cascade is in general no longer a sampled version of $v(t)$, and ISI may appear even though $v(t)$ itself is free of ISI.
