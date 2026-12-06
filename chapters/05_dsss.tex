@@ -1,0 +1,173 @@
+\chapter{Direct-Sequence Spread Spectrum (DSSS)}
+\label{ch:dsss}
+
+In \textbf{\emph{direct-sequence spread spectrum}} (DSSS), each symbol is multiplied by a fast pseudo-random sequence of $N$ \textbf{\emph{chips}},
+so that the transmitted signal occupies roughly $N$ times the bandwidth needed for the symbols alone.
+Each chip is shaped by a pulse, typically a root-raised-cosine pulse (\Cref{def:rrc}), so the results of \Cref{ch:isi} and \Cref{ch:matched-filter}
+apply at the chip level, and, as shown below, carry over to the symbol level.
+
+\section{System Model}
+\label{sec:dsss-model}
+
+Let $T$ be the symbol period, and let each symbol be spread by a \textbf{\emph{spreading code}} (also called a \textbf{\emph{pseudo-noise (PN) sequence}})
+$c[0],\dots,c[N-1]$ with $|c[i]|=1$ (typically $c[i]\in\{\pm1\}$), where $N\in\mathbb{N}$ is the \textbf{\emph{spreading factor}}.
+The \textbf{\emph{chip period}} is $T_c=T/N$, and the same code is used for every symbol (a \emph{short code}).
+The \textbf{\emph{chip sequence}} is:
+\[
+    d[k]=x[m]\cdot c[k-mN],\qquad mN\leq k\leq mN+N-1
+\]
+i.e., chip $k$ carries the symbol $x[m]$ with $m=\lfloor k/N\rfloor$, multiplied by the code chip $c[k\bmod N]$.
+Each chip is shaped by a \textbf{\emph{chip pulse}} $p(t)$, so that the transmitted signal is:
+\begin{align*}
+    x(t)&=\sum_{k} d[k]\cdot p(t-kT_c)=\sum_{m} x[m]\sum_{i=0}^{N-1}c[i]\cdot p(t-mT-iT_c) \\
+    &=\sum_{m} x[m]\cdot g(t-mT)
+\end{align*}
+where the \textbf{\emph{composite pulse}} $g(t)$ is the chip pulse repeated $N$ times, weighted by the code:
+\[
+    g(t)\triangleq\sum_{i=0}^{N-1}c[i]\cdot p(t-iT_c)
+\]
+Hence a DSSS signal can be viewed in two equivalent ways:
+\begin{itemize}
+    \item At the \textbf{chip level}, as the chips $d[k]$ pulse shaped by $p(t)$ at the chip rate $\frac{1}{T_c}$.
+    \item At the \textbf{symbol level}, as the symbols $x[m]$ pulse shaped by $g(t)$ at the symbol rate $\frac{1}{T}$,
+    which has exactly the form of \Cref{sec:isi-model} and \Cref{sec:mf-model}, with $g(t)$ in place of $p(t)$.
+\end{itemize}
+As in \Cref{sec:mf-model}, the channel is ideal, and the received signal is $r(t)=x(t)+w(t)$, where $w(t)$ is white noise with PSD $\frac{N_0}{2}$.
+
+\begin{proposition}[Composite Pulse Autocorrelation]
+    \label{prop:composite-autocorr}
+    The autocorrelation of the composite pulse is:
+    \[
+        R_g(\tau)=\sum_{i=0}^{N-1}\sum_{j=0}^{N-1}c^*[i]\,c[j]\cdot R_p\big(\tau-(j-i)T_c\big)
+    \]
+    If, in addition, $R_p(lT_c)=E_p\cdot\delta[l]$, where $E_p=R_p(0)$, then the energy of the composite pulse is $E_g=R_g(0)=N\cdot E_p$.
+\end{proposition}
+
+\begin{proof}
+    Substituting $u=t-iT_c$ in each term:
+    \begin{align*}
+        R_g(\tau) &= \int_{-\infty}^{\infty}g^*(t)\,g(t+\tau)\,dt = \sum_{i,j}c^*[i]\,c[j]\int_{-\infty}^{\infty}p^*(t-iT_c)\,p(t+\tau-jT_c)\,dt \\
+        &= \sum_{i,j}c^*[i]\,c[j]\int_{-\infty}^{\infty}p^*(u)\,p\big(u+\tau-(j-i)T_c\big)\,du \\
+        &= \sum_{i,j}c^*[i]\,c[j]\cdot R_p\big(\tau-(j-i)T_c\big)
+    \end{align*}
+    For $\tau=0$, if $R_p(lT_c)=E_p\cdot\delta[l]$, only the terms with $i=j$ remain, so $E_g=E_p\sum_{i}|c[i]|^2=N\cdot E_p$.
+\end{proof}
+
+The condition $R_p(lT_c)=E_p\cdot\delta[l]$ means that the matched-filtered chip pulse satisfies the Nyquist ISI criterion at the chip rate
+(item 3 of \Cref{prop:matched-filter}, with $T_c$ in place of $T$), e.g., for a root-raised-cosine chip pulse with $T_c$ in place of $T$.
+
+\section{Receiver Structure and Zero ISI}
+\label{sec:dsss-receiver}
+
+By \Cref{thm:mf-snr}, the receive filter that maximizes the SNR is the matched filter to the composite pulse, $h_g(t)=g^*(t_0-t)$.
+The following proposition shows that it can be implemented with a matched filter to the \emph{chip} pulse only, followed by a correlator.
+
+\begin{proposition}[DSSS Matched Filter Structure]
+    \label{prop:dsss-mf}
+    Let $h_p(t)=p^*(t_0-t)$ be the chip matched filter, $y_p(t)=r(t)*h_p(t)$ its output, and $y_c[k]\triangleq y_p(kT_c+t_0)$ its samples at the chip rate.
+    Let $y_g(t)=r(t)*h_g(t)$ be the output of the composite matched filter $h_g(t)=g^*(t_0-t)$.
+    Then its samples at the symbol instants are:
+    \[
+        y_g(mT+t_0)=\sum_{i=0}^{N-1}c^*[i]\cdot y_c[mN+i]
+    \]
+    i.e., the composite matched filter is equivalent to a \textbf{chip matched filter}, a \textbf{chip-rate sampler},
+    and a \textbf{correlator} (\textbf{\emph{despreader}}) that multiplies the $N$ chip samples of each symbol by the conjugate code and sums them.
+\end{proposition}
+
+\begin{proof}
+    By the definition of $g(t)$:
+    \[
+        h_g(t)=g^*(t_0-t)=\sum_{i=0}^{N-1}c^*[i]\cdot p^*(t_0-t-iT_c)=\sum_{i=0}^{N-1}c^*[i]\cdot h_p(t+iT_c)
+    \]
+    so by linearity and time invariance, $y_g(t)=\sum_{i}c^*[i]\cdot y_p(t+iT_c)$. Sampling at $t=mT+t_0=mNT_c+t_0$:
+    \[
+        y_g(mT+t_0)=\sum_{i=0}^{N-1}c^*[i]\cdot y_p\big((mN+i)T_c+t_0\big)=\sum_{i=0}^{N-1}c^*[i]\cdot y_c[mN+i]
+    \]
+\end{proof}
+
+The correlator output for symbol $m$ uses the $N$ chip samples $y_c[mN+i]$, $0\leq i\leq N-1$,
+so it is available once the last chip of the symbol has been sampled.
+
+\begin{proposition}[DSSS Zero ISI]
+    \label{prop:dsss-isi}
+    If $R_p(lT_c)=E_p\cdot\delta[l]$, then for \textbf{any} code with $|c[i]|=1$:
+    \[
+        R_g(kT)=N\cdot E_p\cdot\delta[k]
+    \]
+    i.e., the matched-filtered composite pulse satisfies the Nyquist ISI criterion at the symbol rate, and the despreader output is free of ISI.
+\end{proposition}
+
+\begin{proof}
+    By \Cref{prop:composite-autocorr} with $\tau=kT=kNT_c$:
+    \[
+        R_g(kT)=\sum_{i,j}c^*[i]\,c[j]\cdot R_p\big((kN-(j-i))T_c\big)=E_p\sum_{i,j}c^*[i]\,c[j]\cdot\delta\big[kN-(j-i)\big]
+    \]
+    Since $i,j\in\{0,\dots,N-1\}$, $|j-i|\leq N-1$, so $kN=j-i$ only for $k=0$ and $i=j$.
+    Hence $R_g(kT)=0$ for $k\neq0$, and $R_g(0)=E_p\sum_i|c[i]|^2=N\cdot E_p$.
+    By item 3 of \Cref{prop:matched-filter} (with $g$ in place of $p$), the ISI is zero.
+\end{proof}
+
+\begin{remark}[Chip-Level View of Zero ISI]
+    \label{rem:dsss-chip-isi}
+    The same conclusion follows at the chip level. Since the chips $d[k]$ are pulse shaped by $p(t)$, the chip samples are
+    $y_c[k]=E_p\cdot d[k]+z_c[k]$, free of inter-chip interference, where $z_c[k]$ is the filtered noise.
+    Despreading symbol $m$ then gives:
+    \begin{align*}
+        \sum_{i=0}^{N-1}c^*[i]\cdot y_c[mN+i]&=E_p\,x[m]\sum_{i=0}^{N-1}|c[i]|^2+\sum_{i=0}^{N-1}c^*[i]\cdot z_c[mN+i] \\
+        &=N E_p\cdot x[m]+\tilde{z}[m]
+    \end{align*}
+    where $\tilde{z}[m]\triangleq\sum_{i}c^*[i]\cdot z_c[mN+i]$ is the despread noise.
+    In particular, the chip pulses of consecutive chips (and symbols) may overlap heavily, as for the RRC pulse with its long tails (\Cref{rem:rrc-tails}),
+    and the code plays no role in removing the ISI. If the chip pulse is \emph{not} Nyquist after matched filtering,
+    the ISI depends on the code, through the cross terms $c^*[i]\,c[j]$ of chips from neighboring symbols.
+\end{remark}
+
+\begin{corollary}[RRC Chip Pulses]
+    \label{cor:dsss-rrc}
+    Let $p(t)$ be a root-raised-cosine pulse (\Cref{def:rrc}) with $T_c$ in place of $T$, so that $E_p=1$ and $R_p(t)=v_{\mathrm{RC}}(t)$ with $T_c$ in place of $T$.
+    Then $R_p(lT_c)=\delta[l]$ (\Cref{prop:raised-cosine-isi}), so by \Cref{prop:dsss-isi}, the despreader output is free of ISI for any code, and $E_g=N$.
+\end{corollary}
+
+\section{SNR and Processing Gain}
+\label{sec:dsss-snr}
+
+Assume unit-power symbols, $\sigma_x^2=1$, and $R_p(lT_c)=E_p\cdot\delta[l]$.
+By \Cref{thm:mf-snr} applied to the composite pulse $g(t)$, and since the ISI is zero (\Cref{prop:dsss-isi}),
+the SINR and SNR at the despreader output are (\Cref{rem:sinr-snr}):
+\[
+    \text{SINR}=\text{SNR}_{\text{sym}}=\frac{2E_g}{N_0}=N\cdot\frac{2E_p}{N_0}
+\]
+At the chip level, \Cref{thm:mf-snr} applied to $p(t)$ gives the SNR of each chip sample $y_c[k]$:
+\[
+    \text{SNR}_{\text{chip}}=\frac{2E_p}{N_0}
+\]
+
+\begin{definition}[Processing Gain]
+    \label{def:processing-gain}
+    The \textbf{\emph{processing gain}} of a DSSS system is the ratio between the symbol SNR at the despreader output and the chip SNR:
+    \[
+        G_p\triangleq\frac{\text{SNR}_{\text{sym}}}{\text{SNR}_{\text{chip}}}=N=\frac{T}{T_c}
+    \]
+\end{definition}
+
+\begin{remark}[Coherent vs.\ Incoherent Summation]
+    \label{rem:processing-gain}
+    The processing gain can also be seen directly from the despreader output of \Cref{rem:dsss-chip-isi}.
+    The noise samples $z_c[k]$ are uncorrelated: the noise at the output of $h_p(t)$ has autocorrelation $\frac{N_0}{2}R_p(\tau)$ (up to conjugation, \Cref{ch:psd}),
+    so $\E\big[z_c[k]\,z_c^*[k']\big]=\frac{N_0}{2}R_p\big((k-k')T_c\big)=\frac{N_0}{2}E_p\cdot\delta[k-k']$.
+    Hence the $N$ signal terms add \textbf{coherently}, while the $N$ noise terms add \textbf{incoherently}:
+    \[
+        \text{SNR}_{\text{sym}}=\frac{|N E_p|^2}{\E\big|\tilde{z}[m]\big|^2}=\frac{N^2E_p^2}{N\cdot\frac{N_0}{2}E_p}=N\cdot\frac{2E_p}{N_0}
+    \]
+\end{remark}
+
+\begin{remark}[What the Processing Gain Does Not Buy]
+    \label{rem:processing-gain-awgn}
+    The processing gain does \textbf{not} improve performance in white noise compared with an unspread system with the same symbol energy.
+    The symbol energy is $E_s=E_g=N E_p$, so $\text{SNR}_{\text{sym}}=\frac{2E_s}{N_0}$, which is exactly the matched-filter SNR of an unspread system
+    sending each symbol with energy $E_s$ (\Cref{thm:mf-snr}).
+    Spreading only divides the symbol energy among $N$ chips, and despreading collects it back.
+    The price is bandwidth: with RRC chip pulses, the bandwidth is $\frac{1+\beta}{2T_c}=N\cdot\frac{1+\beta}{2T}$, i.e., $N$ times that of an unspread RRC system.
+    The benefit of spreading appears against \emph{non-white} impairments, such as narrowband interference and other users,
+    which the despreader does not collect coherently.
+\end{remark}
