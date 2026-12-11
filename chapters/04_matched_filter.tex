@@ -114,7 +114,7 @@ The filter $h(t) = p^*(t_0-t)$ has the following properties:
     \item Using $t_0-(t-\tau) = \tau-(t-t_0)$:
     \begin{align*}
         v(t) &= \int_{-\infty}^{\infty}p(\tau)\,p^*\big(t_0-(t-\tau)\big)\,d\tau = \int_{-\infty}^{\infty}p(\tau)\,p^*\big(\tau-(t-t_0)\big)\,d\tau \\
-        &= R_p(t-t_0)
+        &= R_p(-(t-t_0)) = R_p(t-t_0)
     \end{align*}
     and since $v(t)=p(t)*h(t)$, its Fourier transform is $V(f)=P(f)\cdot H(f) = |P(f)|^2\cdot e^{-j2\pi f t_0}$.
     \item From item 2, $v(t)=R_p(t-t_0)$ and $\mathcal{F}\{R_p(t)\}(f) = |P(f)|^2$. Thus, the ISI is zero if and only if $v[n]=v[0]\cdot\delta[n]$, i.e., $R_p(nT)=R_p(0)\cdot\delta[n]$.
@@ -253,7 +253,7 @@ Only the cascade $p(t)*h(t)$, whose spectrum is $V_{\mathrm{RC}}(f)\cdot e^{-j2\
 
 \section{Digital Root-Raised-Cosine Pulses}
 \label{sec:digital-rrc}
-In practice, the RRC pulse is implemented digitally, as a discrete-time filter with impulse response $p[n]=\sqrt{T}\cdot p(nT_s)$, where $T_s$ is the sampling period and $T$ is the symbol period.
+In practice, the RRC pulse is implemented digitally, as a discrete-time filter with impulse response $p[n]=\sqrt{T_s}\cdot p(nT_s)$, where $T_s$ is the sampling period and $T$ is the symbol period.
 Since the RRC pulse is not time-limited, the digital filter must be truncated, and its length (the truncation span) is chosen to balance performance and complexity (\Cref{rem:rrc-tails}).
 Let $L$ denote the number of \textbf{samples per symbol (SPS)}, i.e., $L = T/T_s$.
 
@@ -281,22 +281,24 @@ In particular, the band edges $f=\frac{1\pm\beta}{2T}$ are mapped to $\nu=\frac{
 
 \begin{definition}[Digital RRC Pulse]
     \label{def:digital-rrc}
-    For a roll-off factor $\beta\in(0,1]$, symbol period $T$ and sample period $T_s=T/L$ (where $L$ is the SPS), the digital root-raised-cosine pulse is defined in the time domain as the sampled version of the continuous-time RRC pulse $p(t)$, scaled by $\sqrt{T}$:
+    For a roll-off factor $\beta\in(0,1]$, symbol period $T$ and sample period $T_s=T/L$ (where $L$ is the SPS), the digital root-raised-cosine pulse is defined in the time domain as the sampled version of the continuous-time RRC pulse $p(t)$,
+    scaled by $\sqrt{T/L}=\sqrt{T_s}$, i.e., $p[n]\triangleq\sqrt{T_s}\cdot p(nT_s)$, or explicitly:
     \[
-        p[n]\triangleq\sqrt{T}\cdot p(nT_s) = 
+        p[n]=
         \begin{cases}
-            1-\beta+\frac{4\beta}{\pi}, & n=0 \\
-            \frac{\beta}{\sqrt{2}}\Big[\Big(1+\frac{2}{\pi}\Big)\sin\Big(\frac{\pi}{4\beta}\Big)+\Big(1-\frac{2}{\pi}\Big)\cos\Big(\frac{\pi}{4\beta}\Big)\Big], & |n| = \frac{L}{4\beta} \\
-            \frac{\sin\big(\pi(1-\beta)\frac{n}{L}\big)+4\beta\frac{n}{L}\cos\big(\pi(1+\beta)\frac{n}{L}\big)}{\pi\frac{n}{L}\Big(1-\big(4\beta\frac{n}{L}\big)^2\Big)}, & \text{otherwise}
+            \frac{1}{\sqrt{L}}(1-\beta+\frac{4\beta}{\pi}), & n=0 \\
+            \frac{\beta}{\sqrt{2L}}\Big[\Big(1+\frac{2}{\pi}\Big)\sin\Big(\frac{\pi}{4\beta}\Big)+\Big(1-\frac{2}{\pi}\Big)\cos\Big(\frac{\pi}{4\beta}\Big)\Big], & |n| = \frac{L}{4\beta} \\
+            \frac{1}{\sqrt{L}}\cdot\frac{\sin\big(\pi(1-\beta)\frac{n}{L}\big)+4\beta\frac{n}{L}\cos\big(\pi(1+\beta)\frac{n}{L}\big)}{\pi\frac{n}{L}\big(1-(4\beta\frac{n}{L})^2\big)}, & \text{otherwise}
         \end{cases}
     \]
     Note that the singular case $|n| = \frac{L}{4\beta}$ occurs only if $\frac{L}{4\beta}$ is an integer, which is common in practice (e.g., $\beta=0.25$ with $L=4$ or $L=8$, or $\beta=0.5$ with $L=2$).
-    If $L\geq 1+\beta$, there is no aliasing (\Cref{prop:min-sps}), so the filter's DTFT is a scaled version of the continuous-time RRC spectrum $P(f)$, i.e., for $|\nu|\leq\frac{1}{2}$ cycles/sample:
+    If $L\geq 1+\beta$, there is no aliasing (\Cref{prop:min-sps}), so the filter's DTFT is a scaled version of the continuous-time RRC spectrum $P(f)$, i.e., for $|\nu|\leq\frac{1}{2}$ cycles/sample
+    (the scale factor is $\sqrt{T_s}/T_s = 1/\sqrt{T_s}$):
     \[
-        P(e^{j2\pi\nu})= \frac{\sqrt{T}}{T_s}P(\nu f_s) =
+        P(e^{j2\pi\nu})=\frac{1}{\sqrt{T_s}}\cdot P(\nu f_s) =
         \begin{cases}
-            L, & |\nu|\leq\frac{1-\beta}{2L} \\
-            L\cdot\cos\Big(\frac{\pi L}{2\beta}\Big(|\nu|-\frac{1-\beta}{2L}\Big)\Big), & \frac{1-\beta}{2L}<|\nu|\leq\frac{1+\beta}{2L} \\
+            \sqrt{L}, & |\nu|\leq\frac{1-\beta}{2L} \\
+            \sqrt{L}\cdot\cos\Big(\frac{\pi L}{2\beta}\Big(|\nu|-\frac{1-\beta}{2L}\Big)\Big), & \frac{1-\beta}{2L}<|\nu|\leq\frac{1+\beta}{2L} \\
             0, & \text{otherwise}
         \end{cases}
     \]
@@ -304,34 +306,43 @@ In particular, the band edges $f=\frac{1\pm\beta}{2T}$ are mapped to $\nu=\frac{
 
 \begin{remark}[Digital RRC Energy and DC Gain]
     \label{rem:digital-rrc-energy}
-    Since there is no aliasing, by Parseval's theorem the digital RRC pulse has energy $\sum_{n=-\infty}^{\infty}|p[n]|^2 = \frac{1}{T_s}\int_{-\infty}^{\infty}|\sqrt{T}\cdot p(t)|^2\,dt = \frac{T}{T_s}E_p = L$ (as $E_p=1$ by \Cref{def:rrc}).
-    The DC gain of the digital RRC filter is $P(e^{j0}) = \frac{\sqrt{T}}{T_s}P(0) = \frac{\sqrt{T}}{T_s}\cdot\sqrt{T} = L$. In contrast, the continuous-time RRC pulse has unit energy and DC gain $P(0)=\sqrt{T}$.
+    Since there is no aliasing, by Parseval's theorem the digital RRC pulse has energy $\sum_{n=-\infty}^{\infty}|p[n]|^2 = \frac{1}{T_s}\int_{-\infty}^{\infty}|\sqrt{T_s}\cdot p(t)|^2\,dt = \frac{T_s}{T_s}E_p = 1$ (as $E_p=1$ by \Cref{def:rrc}).
+    The DC gain of the digital RRC filter is $P(e^{j0}) = \frac{1}{\sqrt{T_s}}P(0) = \sqrt{\frac{T}{T_s}} = \sqrt{L}$. Recall the continuous-time RRC pulse has unit energy and DC gain $P(0)=\sqrt{T}$.
+    \textbf{Unit energy is the standard normalization}: a unit-energy digital filter preserves the variance of discrete-time white noise,
+    so the \textbf{receive matched filter does not rescale the noise}.
+    It also preserves the symbols: after matched filtering and downsampling the desired term is $R_p[0]\cdot x[n]=x[n]$ (\Cref{prop:digital-rrc-isi}), \textbf{so the end-to-end gain is $1$}.
+\end{remark}
+
+\begin{remark}[Continuous-Time and Digital RRC Duality]
+    \label{rem:digital-rrc-similarity}
+    The equations of the digital RRC mirror those of the continuous-time RRC (\Cref{def:rrc}):
+    each instance of $\sqrt{T}$ is replaced with $\sqrt{L}$, the normalized time $\frac{t}{T}$ with $\frac{n}{L}$, and the normalized frequency $fT$ with $\nu L$.
 \end{remark}
 
 \begin{proposition}[Digital RRC Zero ISI]
     \label{prop:digital-rrc-isi}
-    Let $p[n]$ be a digital RRC pulse (\Cref{def:digital-rrc}) with integer SPS $L\geq 2$, and let the receive filter be its digital matched filter $h[n]=p^*[-n]=p[n]$ (the samples of \Cref{def:matched-filter} with $t_0=0$, scaled by $\sqrt{T}$).
+    Let $p[n]$ be a digital RRC pulse (\Cref{def:digital-rrc}) with integer SPS $L\geq 2$, and let the receive filter be its digital matched filter $h[n]=p^*[-n]=p[n]$ (the samples of \Cref{def:matched-filter} with $t_0=0$, scaled by $\sqrt{T_s}$).
     Then the cascade is the autocorrelation of $p[n]$, and it is a sampled raised cosine:
     \[
-        v[n]=p[n]*h[n]=R_p[n]\triangleq\sum_{k=-\infty}^{\infty}p^*[k]\,p[k+n] = L\cdot v_{\mathrm{RC}}(nT_s)
+        v[n]=p[n]*h[n]=R_p[n]\triangleq\sum_{k=-\infty}^{\infty}p^*[k]\,p[k+n] = v_{\mathrm{RC}}(nT_s)
     \]
-    In particular, $R_p[nL]=L\cdot\delta[n]$, i.e., $R_p[n]$ is an $L$-th band filter, and downsampling at $n_0=0$ is free of ISI (\Cref{thm:digital-nyquist}).
+    In particular, $R_p[nL]=\delta[n]$, i.e., $R_p[n]$ is an $L$-th band filter, and downsampling at $n_0=0$ is free of ISI (\Cref{thm:digital-nyquist}).
 \end{proposition}
 
 \begin{proof}
-    The digital filters $p[n]$ and $h[n]$ are the samples of $\sqrt{T}\cdot p(t)$ and its matched filter $\sqrt{T}\cdot p^*(-t)$,
-    whose cascade is $T\cdot R_p(t)=T\cdot v_{\mathrm{RC}}(t)$ (\Cref{sec:rrc}).
+    The digital filters $p[n]$ and $h[n]$ are the samples of $\sqrt{T_s}\cdot p(t)$ and its matched filter $\sqrt{T_s}\cdot p^*(-t)$,
+    whose cascade is $T_s\cdot R_p(t)=T_s\cdot v_{\mathrm{RC}}(t)$ (\Cref{sec:rrc}).
     Since $L\geq 2\geq1+\beta$, both have single-sided bandwidth $\frac{1+\beta}{2T}\leq\frac{f_s}{2}=\frac{L}{2T}$ (\Cref{prop:min-sps}), so by \Cref{prop:sampled-cascade}:
     \[
-        p[n]*h[n]=\frac{1}{T_s}\cdot T\cdot v_{\mathrm{RC}}(nT_s)=L\cdot v_{\mathrm{RC}}(nT_s)
+        p[n]*h[n]=\frac{1}{T_s}\cdot T_s\cdot v_{\mathrm{RC}}(nT_s)=v_{\mathrm{RC}}(nT_s)
     \]
     The raised cosine is free of ISI at $t_0=0$ with $v_{\mathrm{RC}}(0)=1$ (\Cref{prop:raised-cosine-isi}),
-    so by \Cref{cor:sampled-cascade-nyquist} with $n_0=0$, the cascade satisfies the digital Nyquist ISI criterion with $v_\downarrow[0]=L\cdot v_{\mathrm{RC}}(0)=L$.
+    so by \Cref{cor:sampled-cascade-nyquist} with $n_0=0$, the cascade satisfies the digital Nyquist ISI criterion with $v_\downarrow[0]=v_{\mathrm{RC}}(0)=1$.
 \end{proof}
 
 \begin{remark}[Truncation and Delay]
     \label{rem:digital-rrc-truncation}
-    The peak $R_p[0]=L$ equals the energy of $p[n]$ (\Cref{rem:digital-rrc-energy}), as expected for an autocorrelation.
+    The peak $R_p[0]=1$ equals the energy of $p[n]$ (\Cref{rem:digital-rrc-energy}), as expected for an autocorrelation.
     In practice, $p[n]$ is truncated to $N=2DL+1$ taps, spanning $D$ symbols on each side of its peak, and delayed by $DL$ samples to make it causal.
     The matched filter is delayed in the same way, so the cascade peaks at $n_0=2DL$, and since $n_0$ is a multiple of $L$, downsampling at $n_0$ keeps the zero-ISI samples.
     Due to truncation, however, the cascade is only approximately a sampled raised cosine, so a small residual ISI remains, which decreases as $D$ grows (\Cref{rem:rrc-tails}).
