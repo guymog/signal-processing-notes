@@ -136,11 +136,11 @@ Defining the discrete-time signals $y[n]\triangleq y(nT+t_0)$ and $v[n]\triangle
     \label{rem:sinc-pulse}
     The bound of \Cref{cor:nyquist-bandwidth} is achieved by the \textbf{sinc pulse}, whose bandwidth is exactly $\frac{1}{2T}$\,Hz:
     \[
-        V(f)=v[0]\cdot T\cdot\mathrm{rect}(fT)\cdot e^{-j2\pi f t_0}, \qquad v(t)=v[0]\cdot\mathrm{sinc}\Big(\frac{t-t_0}{T}\Big)
+        V(f)=v[0]\cdot T\cdot\mathrm{rect}(fT)\cdot e^{-j2\pi f t_0}, \qquad v(t)=v[0]\cdot\sinc\Big(\frac{t-t_0}{T}\Big)
     \]
     The phase-corrected copies $V(f-\frac{k}{T})\,e^{j2\pi(f-\frac{k}{T})t_0}=v[0]\cdot T\cdot\mathrm{rect}\big((f-\frac{k}{T})T\big)$ tile the frequency axis with no gaps and no overlaps,
     so their sum is exactly $v[0]\cdot T$ (\Cref{rem:nyquist-offset}).
-    Consistently, in the time domain, $v[n]=v[0]\cdot\mathrm{sinc}(n)=v[0]\cdot\delta[n]$. Hence the Nyquist bandwidth $B_N=\frac{1}{2T}$ is the minimum bandwidth.
+    Consistently, in the time domain, $v[n]=v[0]\cdot\sinc(n)=v[0]\cdot\delta[n]$. Hence the Nyquist bandwidth $B_N=\frac{1}{2T}$ is the minimum bandwidth.
 
     In other words, a channel with single-sided bandwidth $W$ can carry at most $2W$ symbols per second without ISI, i.e., $\frac{1}{T}\leq2W$,
     with equality only for the sinc pulse. This upper bound is the \textbf{\emph{Nyquist symbol rate}}.
@@ -210,11 +210,11 @@ delaying a pulse by $t_0$ and sampling at $nT+t_0$ gives the same samples $v[n]$
     \]
     and, equivalently, in the time domain by:
     \[
-        v(t)=\mathrm{sinc}\Big(\frac{t}{T}\Big)\cdot\frac{\cos(\pi\beta t/T)}{1-(2\beta t/T)^2}
+        v(t)=\sinc\Big(\frac{t}{T}\Big)\cdot\frac{\cos(\pi\beta t/T)}{1-(2\beta t/T)^2}
     \]
     The removable singularities at $t=\pm\frac{T}{2\beta}$ are filled in by continuity, so that:
     \[
-        v\Big(\pm\frac{T}{2\beta}\Big)=\frac{\pi}{4}\,\mathrm{sinc}\Big(\frac{1}{2\beta}\Big)
+        v\Big(\pm\frac{T}{2\beta}\Big)=\frac{\pi}{4}\,\sinc\Big(\frac{1}{2\beta}\Big)
     \]
     The sinc pulse in \Cref{rem:sinc-pulse} is the limit $\beta\to0$ of $v(t)$ with $v[0]=1$:
     \[
@@ -323,15 +323,12 @@ For $\beta=1$ the bandwidth doubles to $W=\frac{1}{T}$. Equivalently, for a chan
     This is why the raised cosine, with its smooth roll-off, is the standard choice.
 \end{remark}
 
-\section{Digital ISI}
-\label{sec:digital-isi}
+\section{Digital System Model}
+\label{sec:digital-isi-model}
 
 In practice, pulse shaping and filtering are performed digitally, at a sampling rate of $L\in\mathbb{N}$ samples per symbol (SPS), i.e., with sampling period $T_s=T/L$.
-In this section, square brackets index samples at rate $\frac{1}{T_s}$, except for the downsampled sequences (marked $\downarrow$), which are at the symbol rate $\frac{1}{T}$.
+From here on, square brackets index samples at rate $\frac{1}{T_s}$, except for the downsampled sequences (marked $\downarrow$), which are at the symbol rate $\frac{1}{T}$.
 Digital frequencies $\nu$ are in cycles per sample.
-
-\subsection{Digital System Model}
-\label{sec:digital-isi-model}
 
 The symbols are \textbf{upsampled} by $L$, i.e., $L-1$ zeros are inserted between consecutive symbols, and the result is passed through the \textbf{digital pulse shape filter} $p[n]$:
 \[
@@ -350,7 +347,7 @@ Defining the \textbf{symbol-rate sequences} $y_\downarrow[n]\triangleq y[nL+n_0]
 \end{align*}
 This has exactly the form of \Cref{sec:isi-model}, with $v_\downarrow[n]$ in place of $v[n]$, the symbol period $T$ replaced by $L$ samples, and the offset $t_0$ replaced by $n_0$.
 
-\subsection{Digital Nyquist ISI Criterion}
+\section{Digital Nyquist ISI Criterion}
 \label{sec:digital-nyquist}
 
 \begin{theorem}[Digital Nyquist ISI Criterion]
@@ -423,7 +420,7 @@ This has exactly the form of \Cref{sec:isi-model}, with $v_\downarrow[n]$ in pla
     If each is narrower than $\frac{1}{L}$, i.e., $2W_d<\frac{1}{L}$, they leave gaps, and the sum cannot be the nonzero constant $v[n_0]$.
 \end{proof}
 
-\subsection{Sampled Continuous-Time Pulses}
+\section{Sampled Continuous-Time Pulses}
 \label{sec:sampled-pulses}
 
 \begin{proposition}[Sampled Nyquist Pulses]

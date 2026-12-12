@@ -111,10 +111,10 @@ The filter $h(t) = p^*(t_0-t)$ has the following properties:
         &= e^{-j2\pi f t_0} \int_{-\infty}^{\infty} p^*(\tau) e^{j2\pi f \tau}\,d\tau = e^{-j2\pi f t_0}\cdot\Big(\int_{-\infty}^{\infty} p(\tau) e^{-j2\pi f \tau}\,d\tau\Big)^* \\
         &= P^*(f)\cdot e^{-j2\pi f t_0}
     \end{align*}
-    \item Using $t_0-(t-\tau) = \tau-(t-t_0)$:
+    \item Using $t_0-(t-\tau) = \tau-(t-t_0)$ and then $u=\tau-(t-t_0)$:
     \begin{align*}
         v(t) &= \int_{-\infty}^{\infty}p(\tau)\,p^*\big(t_0-(t-\tau)\big)\,d\tau = \int_{-\infty}^{\infty}p(\tau)\,p^*\big(\tau-(t-t_0)\big)\,d\tau \\
-        &= R_p(-(t-t_0)) = R_p(t-t_0)
+        &= \int_{-\infty}^{\infty}p^*(u)\,p\big(u+(t-t_0)\big)\,du = R_p(t-t_0)
     \end{align*}
     and since $v(t)=p(t)*h(t)$, its Fourier transform is $V(f)=P(f)\cdot H(f) = |P(f)|^2\cdot e^{-j2\pi f t_0}$.
     \item From item 2, $v(t)=R_p(t-t_0)$ and $\mathcal{F}\{R_p(t)\}(f) = |P(f)|^2$. Thus, the ISI is zero if and only if $v[n]=v[0]\cdot\delta[n]$, i.e., $R_p(nT)=R_p(0)\cdot\delta[n]$.
@@ -124,7 +124,7 @@ The filter $h(t) = p^*(t_0-t)$ has the following properties:
 
 \begin{proposition}[Finite Pulse Nyquist Spectrum]
     \label{prop:finite-pulse-nyquist}
-    If $p(t)$ is a bounded pulse supported in $[0,T]$, then its spectrum $P(f)$ satisfies:
+    If $p(t)$ is a bounded pulse supported in $[0,T]$ with $R_p(0)\neq0$ (i.e., $p\not\equiv0$), then its spectrum $P(f)$ satisfies:
     \[
         \sum_{k=-\infty}^{\infty} \Big|P\Big(f-\frac{k}{T}\Big)\Big|^2 = R_p(0)\cdot T
     \]
@@ -251,6 +251,66 @@ Only the cascade $p(t)*h(t)$, whose spectrum is $V_{\mathrm{RC}}(f)\cdot e^{-j2\
     and $E_p=1$ by \Cref{def:rrc}.
 \end{proof}
 
+\section{Digital Matched Filtering}
+\label{sec:digital-mf}
+
+In practice, the matched filter is also implemented digitally, using the digital system model of \Cref{sec:digital-isi-model}.
+As in \Cref{sec:mf-model}, the channel is ideal, so $h[n]$ is the receive filter only.
+
+\begin{definition}[Digital Matched Filter]
+    \label{def:digital-matched-filter}
+    For a given digital pulse $p[n]$ and a sampling offset $n_0\in\mathbb{Z}$, the \textbf{\emph{digital matched filter}} is the receive filter $h[n]=p^*[n_0-n]$.
+\end{definition}
+
+The \textbf{\emph{digital autocorrelation}} of $p[n]$ is:
+\[
+    R_p[n]\triangleq\sum_{k=-\infty}^{\infty}p^*[k]\,p[k+n]
+\]
+
+\begin{proposition}[Digital Matched Filter Properties]
+    \label{prop:digital-matched-filter}
+    The matched filter $h[n]=p^*[n_0-n]$ has the following properties, analogous to those of the continuous-time matched filter (\Cref{prop:matched-filter}):
+    \begin{enumerate}
+        \item The filter's DTFT is:
+        \[
+            H(e^{j2\pi\nu})=P^*(e^{j2\pi\nu})\cdot e^{-j2\pi\nu n_0}
+        \]
+        \item For the input signal $p[n]$, the filter's output is the digital autocorrelation of $p[n]$ delayed by $n_0$:
+        \[
+            v[n]=R_p[n-n_0]
+        \]
+        and its DTFT is:
+        \[
+            V(e^{j2\pi\nu})=\big|P(e^{j2\pi\nu})\big|^2\cdot e^{-j2\pi\nu n_0}
+        \]
+        \item For any pulse $p\not\equiv0$, the matched filter gives zero ISI when downsampling at the indices $nL+n_0$ if and only if:
+        \[
+            \frac{1}{L}\sum_{k=0}^{L-1}\Big|P\big(e^{j2\pi(\nu-\frac{k}{L})}\big)\Big|^2=R_p[0]\quad\text{for all }\nu
+        \]
+        i.e., if and only if $R_p[n]$ satisfies the digital Nyquist ISI criterion (\Cref{thm:digital-nyquist}) with offset $0$,
+        i.e., $R_p[n]$ is an $L$-th band filter (\Cref{rem:digital-nyquist-notes}).
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    \leavevmode
+    \begin{enumerate}
+        \item Using $m=n_0-n$:
+        \[
+            H(e^{j2\pi\nu})=\sum_{n}p^*[n_0-n]\,e^{-j2\pi\nu n}=e^{-j2\pi\nu n_0}\Big(\sum_{m}p[m]\,e^{-j2\pi\nu m}\Big)^*=P^*(e^{j2\pi\nu})\cdot e^{-j2\pi\nu n_0}
+        \]
+        \item Using $j=k-(n-n_0)$:
+        \[
+            v[n]=\sum_{k}p[k]\,p^*\big[n_0-(n-k)\big]=\sum_{k}p[k]\,p^*\big[k-(n-n_0)\big]=\sum_{j}p^*[j]\,p\big[j+(n-n_0)\big]=R_p[n-n_0]
+        \]
+        and since $v[n]=p[n]*h[n]$, its DTFT is $V(e^{j2\pi\nu})=P(e^{j2\pi\nu})\cdot H(e^{j2\pi\nu})=\big|P(e^{j2\pi\nu})\big|^2\cdot e^{-j2\pi\nu n_0}$.
+        \item From item 2, $v[nL+n_0]=R_p[nL]$, so the ISI is zero if and only if $R_p[nL]=R_p[0]\cdot\delta[n]$, where $R_p[0]=\sum_k|p[k]|^2\neq0$ since $p\not\equiv0$.
+        This is the digital Nyquist ISI criterion for $R_p[n]$ with offset $0$, whose DTFT is $\big|P(e^{j2\pi\nu})\big|^2$,
+        so by \Cref{thm:digital-nyquist} it is equivalent to the frequency-domain condition.
+    \end{enumerate}
+\end{proof}
+
+
 \section{Digital Root-Raised-Cosine Pulses}
 \label{sec:digital-rrc}
 In practice, the RRC pulse is implemented digitally, as a discrete-time filter with impulse response $p[n]=\sqrt{T_s}\cdot p(nT_s)$, where $T_s$ is the sampling period and $T$ is the symbol period.
@@ -321,10 +381,10 @@ In particular, the band edges $f=\frac{1\pm\beta}{2T}$ are mapped to $\nu=\frac{
 
 \begin{proposition}[Digital RRC Zero ISI]
     \label{prop:digital-rrc-isi}
-    Let $p[n]$ be a digital RRC pulse (\Cref{def:digital-rrc}) with integer SPS $L\geq 2$, and let the receive filter be its digital matched filter $h[n]=p^*[-n]=p[n]$ (the samples of \Cref{def:matched-filter} with $t_0=0$, scaled by $\sqrt{T_s}$).
-    Then the cascade is the autocorrelation of $p[n]$, and it is a sampled raised cosine:
+    Let $p[n]$ be a digital RRC pulse (\Cref{def:digital-rrc}) with integer SPS $L\geq 2$, and let the receive filter be its digital matched filter $h[n]=p^*[-n]=p[n]$ (\Cref{def:digital-matched-filter} with $n_0=0$, i.e., the samples of \Cref{def:matched-filter} with $t_0=0$, scaled by $\sqrt{T_s}$).
+    Then the cascade is the digital autocorrelation of $p[n]$ (\Cref{prop:digital-matched-filter}), and it is a sampled raised cosine:
     \[
-        v[n]=p[n]*h[n]=R_p[n]\triangleq\sum_{k=-\infty}^{\infty}p^*[k]\,p[k+n] = v_{\mathrm{RC}}(nT_s)
+        v[n]=p[n]*h[n]=R_p[n]=v_{\mathrm{RC}}(nT_s)
     \]
     In particular, $R_p[nL]=\delta[n]$, i.e., $R_p[n]$ is an $L$-th band filter, and downsampling at $n_0=0$ is free of ISI (\Cref{thm:digital-nyquist}).
 \end{proposition}
